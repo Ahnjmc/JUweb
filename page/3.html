@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
   <link rel="canonical" href="https://drgju.github.io/JUweb/page/3.html">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <script>
-    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    // 样式生效前恢复上次选择的主题，避免闪烁
     try {
       var saved = localStorage.getItem('juweb:theme');
       if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
@@ -24,105 +24,87 @@
 <body>
   <a class="visually-hidden" href="#articles">跳到文章归档</a>
 
-  <header class="masthead">
-    <div class="container masthead__inner">
-      <a class="masthead__brand" href="../index.html" aria-label="墨迹，返回首页">墨迹</a>
-      <span class="masthead__edition">第 21 期，2026-12-09</span>
-      <nav class="masthead__nav" aria-label="主导航">
-        <a href="#articles">文章</a>
-        <a href="#about">关于</a>
-        <button id="themeToggle" type="button" aria-pressed="true">浅色</button>
-      </nav>
-    </div>
-  </header>
+  <div class="shell">
+    <div class="main-col">
+      <header class="brand">
+        <a class="brand__name" href="../index.html" aria-label="墨迹，返回首页">墨迹</a>
+        <span class="brand__meta">第 21 期，2026-12-09</span>
+        <nav class="brand__nav" aria-label="主导航">
+          <a href="#articles">文章</a>
+          <a href="#about">关于</a>
+          <button id="themeToggle" type="button" aria-pressed="false">深色</button>
+        </nav>
+      </header>
 
-  <main>
-    <section class="hero" aria-labelledby="heroTitle">
-      <div class="container hero__grid">
-        <div class="hero__identity">
-          <div class="hero__who">
-            <h1 id="heroTitle" class="hero__name"><a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">DRGJU</a></h1>
-            <a class="hero__handle" href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">github.com/DRGJU</a>
+      <main>
+        <section class="hero" aria-labelledby="heroTitle">
+          <h1 id="heroTitle" class="hero__name"><a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">DRGJU</a></h1>
+          <p class="hero__lead">白天写代码，晚上写文章。一个记录技术探索与日常思考的个人博客。</p>
+          <dl class="hero__facts">
+            <div><dt>全部文章</dt><dd>16</dd></div>
+            <div><dt>当前期号</dt><dd>21</dd></div>
+            <div><dt>最近更新</dt><dd>2026-12-09</dd></div>
+          </dl>
+        </section>
+
+        <section id="articles" class="archive" aria-labelledby="listTitle">
+          <div class="archive__head">
+            <h2 id="listTitle">文章归档</h2>
+            <span id="articleCount" class="archive__count">共 16 篇</span>
           </div>
-        </div>
-        <dl class="hero__facts">
-          <div><dt>全部文章</dt><dd>16</dd></div>
-          <div><dt>当前期号</dt><dd>21</dd></div>
-          <div><dt>最近更新</dt><dd>2026-12-09</dd></div>
-        </dl>
-        <aside class="hero__latest" aria-label="最新文章">
-          <p class="hero__latest-label">最新文章</p>
-          <a class="hero__latest-title" href="../posts/16.html">Linux 安装包格式与安装命令速查：Debian、RHEL、Arch 三大系</a>
-          <time class="hero__latest-date" datetime="2026-12-09">2026-12-09，技术</time>
-        </aside>
-      </div>
-    </section>
-
-    <section id="articles" class="archive" aria-labelledby="listTitle">
-      <div class="container">
-        <div class="archive__head">
-          <h2 id="listTitle">文章归档</h2>
-          <span id="articleCount" class="archive__count">共 16 篇</span>
-        </div>
-        <div id="articleList"><article class="row">
-          <span class="row__index" aria-hidden="true">15</span>
+          <div id="articleList"><article class="entry">
           <div>
-            <h3 class="row__title"><a href="../posts/2.html">Pythonic 的高效方法和技巧与魔法</a></h3>
-            <p class="row__excerpt">Python 以其优雅的语法和强大的表达能力而闻名。本文将深入探讨 Pythonic 的编程风格，分享一系列提高代码效率、可读性和简洁性的技巧和魔法，帮助你写出更符合 Python 哲学的高质量代码。</p>
-            <p class="row__meta">技术，Python，Pythonic，技巧，魔法</p>
+            <h3 class="entry__title"><a href="../posts/2.html">Pythonic 的高效方法和技巧与魔法</a></h3>
+            <p class="entry__excerpt">Python 以其优雅的语法和强大的表达能力而闻名。本文将深入探讨 Pythonic 的编程风格，分享一系列提高代码效率、可读性和简洁性的技巧和魔法，帮助你写出更符合 Python 哲学的高质量代码。</p>
+            <a class="entry__more" href="../posts/2.html" aria-label="读《Pythonic 的高效方法和技巧与魔法》">读这一篇</a>
           </div>
-          <time class="row__date" datetime="2024-01-02">2024-01-02</time>
+          <div class="entry__side">
+            <time class="entry__date" datetime="2024-01-02">2024-01-02</time>
+            <ul class="entry__tags"><li>技术</li><li>Python</li><li>Pythonic</li><li>技巧</li><li>魔法</li></ul>
+          </div>
         </article>
-        <article class="row">
-          <span class="row__index" aria-hidden="true">16</span>
+        <article class="entry">
           <div>
-            <h3 class="row__title"><a href="../posts/1.html">Python 入门教程：从零开始掌握 Python 基础</a></h3>
-            <p class="row__excerpt">Python 是一门简洁优雅、功能强大的编程语言，非常适合作为第一门编程语言。本文将从环境搭建讲起，带你逐步掌握变量、数据类型、流程控制、函数等核心语法，为后续深入学习打下坚实基础。</p>
-            <p class="row__meta">技术，Python，入门教程，编程基础</p>
+            <h3 class="entry__title"><a href="../posts/1.html">Python 入门教程：从零开始掌握 Python 基础</a></h3>
+            <p class="entry__excerpt">Python 是一门简洁优雅、功能强大的编程语言，非常适合作为第一门编程语言。本文将从环境搭建讲起，带你逐步掌握变量、数据类型、流程控制、函数等核心语法，为后续深入学习打下坚实基础。</p>
+            <a class="entry__more" href="../posts/1.html" aria-label="读《Python 入门教程：从零开始掌握 Python 基础》">读这一篇</a>
           </div>
-          <time class="row__date" datetime="2024-01-01">2024-01-01</time>
+          <div class="entry__side">
+            <time class="entry__date" datetime="2024-01-01">2024-01-01</time>
+            <ul class="entry__tags"><li>技术</li><li>Python</li><li>入门教程</li><li>编程基础</li></ul>
+          </div>
         </article></div>
-        <nav id="pagination" class="pagination" aria-label="文章分页"><a href="page/2.html">上一页</a>
+          <nav id="pagination" class="pagination" aria-label="文章分页"><a href="page/2.html">上一页</a>
         <a href="../index.html">第 1 页</a>
         <a href="page/2.html">第 2 页</a>
         <a href="page/3.html" aria-current="page">第 3 页</a></nav>
-      </div>
-    </section>
-  </main>
+        </section>
+      </main>
+    </div>
 
-  <footer id="about" class="colophon-mast" aria-labelledby="aboutTitle">
-    <div class="container">
-      <div class="colophon-mast__grid">
-        <div class="colophon-mast__brand">
-          <p class="colophon-mast__mark">墨迹</p>
-          <p class="colophon-mast__tagline">用文字丈量世界</p>
+    <aside class="rail" aria-label="站点信息">
+      <div class="rail__top" id="about">
+        <p class="rail__bio">
+          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">DRGJU</a> 是一个热爱技术与文字的普通人。白天写代码，晚上写文章。喜欢探索新技术，也喜欢回味经典。相信好的代码像诗一样优雅，好的文章像老友聊天一样自然。
+        </p>
+        <div class="rail__links">
+          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="#articles">文章归档</a>
         </div>
-        <div class="colophon-mast__about">
-          <h2 id="aboutTitle" class="colophon-mast__heading">关于我</h2>
-          <div class="colophon-mast__prose">
-            <p>一个热爱技术与文字的普通人。白天写代码，晚上写文章。喜欢探索新技术，也喜欢回味经典。</p>
-            <p>相信好的代码像诗一样优雅，好的文章像老友聊天一样自然。这个博客是我的数字花园，记录成长，分享收获。</p>
-          </div>
-        </div>
-        <dl class="colophon-mast__facts">
+      </div>
+      <div class="rail__bottom">
+        <dl class="rail__facts">
           <div><dt>收录</dt><dd>16 篇</dd></div>
           <div><dt>本期</dt><dd>第 21 期</dd></div>
           <div><dt>更新</dt><dd>2026-12-09</dd></div>
           <div><dt>起始</dt><dd>2024-01-01</dd></div>
-          <div><dt>去处</dt><dd><a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a></dd></div>
         </dl>
+        <p style="margin-top: var(--space-lg);">墨迹，<span id="year"></span>。</p>
       </div>
-      <div class="colophon-mast__foot">
-        <p>墨迹，<span id="year"></span>。第 21 期，2026-12-09。</p>
-        <div class="colophon-mast__links">
-          <a href="../index.html">首页</a>
-          <a href="#articles">文章归档</a>
-          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a>
-        </div>
-      </div>
-      <p id="notice" class="visually-hidden" role="status"></p>
-    </div>
-  </footer>
+    </aside>
+  </div>
+
+  <p id="notice" class="visually-hidden" role="status"></p>
 
   <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
   <button id="playBtn" class="float-btn float-btn--play" type="button" aria-label="播放背景音乐" data-state="">

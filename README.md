@@ -2,7 +2,7 @@
 
 零外部依赖的静态博客。文章数据在构建期写成静态 HTML，**关闭 JavaScript 也能完整阅读**；运行时不加载任何 CDN、框架或字体服务。
 
-站点采用 **Swiss Grid 瑞士国际主义风格**（12 栏栅格、全站无衬线、中性灰阶 + 单一朱红信号色、1px 发丝线、直角、无卡片阴影）。2026-11 曾短暂改为深色科技风，2026-11-17 回滚为 Newsprint 精简风，2026-12-13 再次整体改版为瑞士网格。信息结构仍是 Index-First。**已移除浏览器内的文章编辑模块**，网站不提供后台，发布流程收敛为「编辑 JSON → 构建 → 提交」。
+站点采用 **Janis Ahn 作品集风格**（参照 https://janisrebeccaahn.com/）：纯黑白 + 单一灰、零彩色强调色、左侧滚动清单 + 右侧整页吸顶固定栏、1px 发丝线分隔、Instrument Sans + Inter 本地自托管字体。历经 Newsprint → 深色科技风 → Swiss Grid 三轮改版，2026-12-13 定稿为当前风格。信息结构仍是 Index-First。**已移除浏览器内的文章编辑模块**，网站不提供后台，发布流程收敛为「编辑 JSON → 构建 → 提交」。
 
 ## 快速开始
 
@@ -67,10 +67,10 @@ npm test           # 核心逻辑单元测试
 │   ├── post.html       文章页模板
 │   └── controls.html   两枚悬浮按钮的共享片段
 ├── css/
-│   ├── tokens.css      设计令牌（中性灰阶 + 朱红信号、无衬线字体栈、12 栏栅格、间距刻度）
-│   ├── base.css        基础层（纸面底、焦点、容器、reduced-motion）
-│   ├── float-controls.css  圆形悬浮按钮（朱红信号 + 八态）
-│   └── style.css       页面样式（报头、12 栏首屏、编号归档行、刊记 band、文章正文）
+│   ├── tokens.css      设计令牌（纯黑白灰阶、双字体栈、双栏骨架变量、间距刻度）
+│   ├── fonts.css       本地字体声明（Instrument Sans / Inter 变量 woff2）
+│   ├── float-controls.css  圆形悬浮按钮（透明底发丝边 + 八态）
+│   └── style.css       页面样式（双栏骨架、清单行、右栏固定栏、文章正文）
 ├── js/
 │   ├── core.js         纯函数：数据规范化、分页、日期、白名单消毒规则
 │   ├── ui.js           主题切换、年份、提示条
@@ -83,19 +83,19 @@ npm test           # 核心逻辑单元测试
 ├── build.mjs           静态页生成器
 ├── server.mjs          零依赖本地服务器
 ├── tests/              核心逻辑单元测试
-├── design.md           设计系统（Swiss Grid：令牌、12 栏栅格、编号归档、文章页排版）
+├── design.md           设计系统（Janis Ahn 风格：令牌、双栏骨架、清单行、文章页排版）
 ├── favicon.svg / robots.txt / sitemap.xml
 └── spec.md / checklist.md / tasks.md
 ```
 
 ## 设计系统
 
-- **主题**：Swiss Grid（瑞士国际主义）。中性灰阶（chroma 归零）+ 单一朱红信号色；1px 发丝线分隔，全站直角、无卡片、无阴影、无渐变；12 栏栅格驱动首屏、刊记与文章正文。
-- **形态**：Index-First。首屏即报头 + 作者身份行 + 数据行 + 最新文章，归档行（带两位数编号）紧随其后；收尾是把「关于我」与页脚合并的刊记 band。
-- **文章页**：标题区全宽（标题 20ch），正文用 72ch 测量宽度（16px / 1.75 行高），表格、代码块与题图跨到第 10 栏突破窄栏；代码块用 `--color-code-bg` 独立底色 + 发丝线描边 + `--font-mono` 等宽栈（深色下底色下沉到 10.5%，与纸面 15% 明确分层）；表格为发丝线网格、表头以实线收口。
-- **字体**：全站无衬线（`Inter` → 系统 UI 栈 → `PingFang SC` / `Microsoft YaHei`），代码用等宽栈。**不请求 Google Fonts**。
-- **主题切换**：**默认深色**，报头右侧「浅色 / 深色」按钮切换；两套色阶同源、只翻转明度。选择写入 `localStorage`（`juweb:theme`），模板在 CSS 生效前用内联脚本恢复，避免刷新与站内跳转时闪回深色。
-- **悬浮控件**：左下圆形音乐按钮（`preload="none"`，点击才加载，播放中转朱红）；右下圆形回到顶部按钮（页首隐藏，滚动超过 240px 后出现）。两者都是纸面底 + 单圈墨色细边、八态齐全，样式与逻辑见 `css/float-controls.css` / `js/controls.js`，八态预览见 `float-controls.preview.html`。如不需要音乐，删除 `media/bgyy.mp3` 与 `templates/controls.html` 中的音乐按钮即可。
+- **主题**：Janis Ahn 作品集风格。纯黑白 + 单一灰（#c5c5c5），**零彩色强调色**；1px 发丝线分隔，直角、无卡片、无阴影、无渐变。
+- **形态**：Index-First。双栏骨架——左侧滚动清单，右侧整页吸顶固定栏（顶部作者简介、底部刊记数据）；文章清单每行「标题 + 摘要 + 读这一篇」｜「日期 + 灰色标签竖排堆叠」。
+- **文章页**：标题区全宽，正文用 68ch 测量宽度（17.28px / 1.75 行高）；表格、代码块与题图跨到更宽的列；代码块用 `--color-code-bg` 独立底色 + 发丝线描边 + `--font-mono` 等宽栈；表格为发丝线网格。
+- **字体**：内容级用 **Instrument Sans**（Diatype 的开源替代），UI 级小字用 **Inter**，均为本地自托管的变量 woff2（30KB / 48KB 拉丁子集），中文回退 PingFang SC / 微软雅黑。**不请求 Google Fonts 或任何字体服务**。
+- **主题切换**：**默认浅色**（参考站是纯白底），报头「深色 / 浅色」按钮切换；两套色阶同源、只翻转明度。选择写入 `localStorage`（`juweb:theme`），模板在 CSS 生效前用内联脚本恢复，避免刷新与站内跳转时闪烁。
+- **悬浮控件**：左下圆形音乐按钮（`preload="none"`，点击才加载）；右下圆形回到顶部按钮（页首隐藏，滚动超过 240px 后出现）。两者都是透明底 + 发丝线细边、八态齐全，样式与逻辑见 `css/float-controls.css` / `js/controls.js`，八态预览见 `float-controls.preview.html`。
 - **可访问性**：`skip-link`、即时焦点环、`aria-pressed` / `aria-current`、`prefers-reduced-motion` 回退、语义化标题层级。
 
 ## 部署

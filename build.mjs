@@ -22,18 +22,21 @@ function fill(template, values) {
   );
 }
 
-function renderRow(article, base, index) {
+function renderRow(article, base) {
   const href = `${base}posts/${article.id}.html`;
-  const meta = [article.category, ...article.tags].filter(Boolean).join('，');
-  const seq = String(index).padStart(2, '0');
-  return `<article class="row">
-          <span class="row__index" aria-hidden="true">${seq}</span>
+  // 标签堆叠限 6 条：参考站的灰色标签栏是一列短清单，过长会撑高整行
+  const tags = [article.category, ...(article.tags || [])].filter(Boolean).slice(0, 6);
+  const tagItems = tags.map((tag) => `<li>${escapeHTML(tag)}</li>`).join('');
+  return `<article class="entry">
           <div>
-            <h3 class="row__title"><a href="${href}">${escapeHTML(article.title)}</a></h3>
-            <p class="row__excerpt">${escapeHTML(article.excerpt)}</p>
-            <p class="row__meta">${escapeHTML(meta)}</p>
+            <h3 class="entry__title"><a href="${href}">${escapeHTML(article.title)}</a></h3>
+            <p class="entry__excerpt">${escapeHTML(article.excerpt)}</p>
+            <a class="entry__more" href="${href}" aria-label="读《${escapeHTML(article.title)}》">读这一篇</a>
           </div>
-          <time class="row__date" datetime="${escapeHTML(article.date)}">${escapeHTML(article.date)}</time>
+          <div class="entry__side">
+            <time class="entry__date" datetime="${escapeHTML(article.date)}">${escapeHTML(article.date)}</time>
+            <ul class="entry__tags">${tagItems}</ul>
+          </div>
         </article>`;
 }
 
@@ -56,7 +59,6 @@ function renderPagination(current, pages, inPageDir) {
 
 function indexValues(template, controlsTemplate, payload, articles, page, inPageDir) {
   const base = inPageDir ? '../' : './';
-  const latest = articles[0];
   const { items } = paginate(articles, page, ITEMS_PER_PAGE);
   return fill(template, {
     BASE: base,
@@ -66,11 +68,7 @@ function indexValues(template, controlsTemplate, payload, articles, page, inPage
     UPDATED_AT: escapeHTML(payload.updatedAt || '日期未提供'),
     ARTICLE_COUNT: articles.length,
     FIRST_DATE: escapeHTML(articles[articles.length - 1].date),
-    LATEST_HREF: `${base}posts/${latest.id}.html`,
-    LATEST_TITLE: escapeHTML(latest.title),
-    LATEST_DATE: escapeHTML(latest.date),
-    LATEST_CATEGORY: escapeHTML(latest.category),
-    ARTICLE_ROWS: items.map((article, i) => renderRow(article, base, (page - 1) * ITEMS_PER_PAGE + i + 1)).join('\n        '),
+    ARTICLE_ROWS: items.map((article) => renderRow(article, base)).join('\n        '),
     PAGINATION: renderPagination(page, totalPages(articles.length, ITEMS_PER_PAGE), inPageDir),
     CONTROLS: fill(controlsTemplate, { BASE: base })
   });
@@ -90,6 +88,7 @@ function postPage(template, controlsTemplate, article, payload) {
     DATE: escapeHTML(article.date),
     CATEGORY: escapeHTML(article.category),
     VERSION: payload.version,
+    UPDATED_AT: escapeHTML(payload.updatedAt || '日期未提供'),
     TAGS: tags,
     BODY: sanitizeHTMLString(article.content),
     POST_DATA: json,

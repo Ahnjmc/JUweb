@@ -1,13 +1,13 @@
 /* 墨迹 · 悬浮控件（音乐 / 回到顶部）
- * 圆形是用户明确指定的例外，保留；Newsprint 的双线同心环收敛为单圈发丝线 */
+ * 圆形是用户明确指定的例外，保留；参考站风格下用细边无填充，退到背景里 */
 
 .float-slot--music {
   position: fixed;
-  left: var(--space-xl);
-  bottom: var(--space-xl);
+  left: var(--edge);
+  bottom: var(--edge);
   z-index: var(--z-sticky);
-  width: 3rem;
-  height: 3rem;
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
 .float-btn {
@@ -15,36 +15,36 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: var(--space-3xs);
-  border: var(--rule-hair) solid var(--color-rule-2);
+  border: var(--rule-hair) solid var(--color-rule);
   border-radius: 50%;
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: transparent;
+  color: var(--color-ink-2);
   cursor: pointer;
-  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 
 .float-btn > svg {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1rem;
+  height: 1rem;
   transition: transform var(--dur-short) var(--ease-out);
 }
 
 .float-btn--top {
   position: fixed;
-  right: var(--space-xl);
-  bottom: var(--space-xl);
+  right: var(--edge);
+  bottom: var(--edge);
   z-index: var(--z-sticky);
 }
 
 /* 八态：伪类与预览用的状态类并列 */
 .float-btn:hover,
-.float-btn.is-hover { background: var(--color-paper-2); border-color: var(--color-ink); }
+.float-btn.is-hover { background: var(--color-paper); border-color: var(--color-ink); color: var(--color-ink); }
 
 .float-btn:focus-visible,
-.float-btn.is-focus { outline: 2px solid var(--color-focus); outline-offset: var(--space-2xs); }
+.float-btn.is-focus { outline: 1px solid var(--color-focus); outline-offset: var(--space-2xs); }
 
 .float-btn:active,
 .float-btn.is-active { transform: translateY(1px); }
@@ -74,7 +74,6 @@
   .float-btn--top { right: var(--space-md); bottom: var(--space-md); }
   .float-btn { width: 2.5rem; height: 2.5rem; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .float-btn, .float-btn > svg { transition: none; }
   .float-btn:active, .float-btn.is-active { transform: none; }

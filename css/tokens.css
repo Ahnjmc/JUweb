@@ -1,49 +1,61 @@
 :root {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
-  --text-display-s: clamp(2rem, 3.5vw + 0.5rem, 3rem); --text-display: clamp(2.75rem, 5vw + 0.5rem, 4.5rem);
-  --text-section: clamp(1.75rem, 2.2vw + 0.75rem, 2.75rem); --text-title: clamp(1.125rem, 0.5vw + 1rem, 1.375rem); --text-lead: clamp(1.125rem, 0.3vw + 1rem, 1.3125rem);
+  --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-md: 0.90625rem; --text-lg: 1.08rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 2rem;
+  --text-display-s: clamp(1.5rem, 2.2vw + 0.75rem, 2.25rem); --text-display: clamp(1.75rem, 3vw + 0.75rem, 3rem);
+  --text-section: clamp(1.25rem, 1.4vw + 0.75rem, 1.75rem); --text-title: 1.08rem; --text-lead: 1.08rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
 
-  /* 12 栏栅格 */
-  --container: 1320px; --gutter: 48px; --gap-columns: 24px;
-  --section-gap-s: 112px; --section-gap: 136px; --section-gap-l: 168px;
-  /* 正文测量宽度：72ch ≈ 39 个汉字一行 */
-  --measure: 72ch; --measure-wide: 1080px;
+  /* 版面：左侧清单 + 右侧固定栏，与参考站同构 */
+  --rail-width: 30%; --rail-min: 340px; --rail-max: 460px;
+  --edge: 29px;
+  --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
+  --measure: 68ch; --measure-wide: 1040px;
 
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 
-  /* 中性灰阶：chroma 归零，只靠明度分层 */
-  --color-paper: oklch(99% 0 0); --color-paper-2: oklch(96.5% 0 0); --color-paper-3: oklch(93% 0 0);
-  --color-ink: oklch(21% 0 0); --color-ink-2: oklch(38% 0 0); --color-muted: oklch(55% 0 0);
-  --color-rule: oklch(88% 0 0); --color-rule-2: oklch(22% 0 0);
-  --color-code-bg: oklch(95.5% 0 0); --color-code-chip: oklch(93% 0 0);
-  --color-code-rule: oklch(85% 0 0); --color-code-ink: oklch(14% 0 0);
-  /* 唯一信号色：朱红 */
-  --color-accent: oklch(52% 0.19 27); --color-accent-ink: oklch(99% 0 0); --color-focus: oklch(52% 0.19 27);
+  /* 纯黑白 + 单一灰：参考站只用黑、85% 黑、灰 #c5c5c5、15% 黑分隔线 */
+  --color-paper: oklch(100% 0 0);
+  --color-ink: oklch(0% 0 0);
+  --color-ink-2: oklch(0% 0 0 / 0.85);
+  --color-muted: oklch(80% 0 0);
+  --color-rule: oklch(0% 0 0 / 0.15);
+  --color-rule-2: oklch(0% 0 0 / 0.85);
+  --color-code-bg: oklch(97% 0 0);
+  --color-code-chip: oklch(94% 0 0);
+  --color-code-rule: oklch(0% 0 0 / 0.15);
+  --color-code-ink: oklch(0% 0 0 / 0.85);
+  /* 无彩色强调色：链接靠下划线与反色区分 */
+  --color-accent: oklch(0% 0 0);
+  --color-accent-ink: oklch(100% 0 0);
+  --color-focus: oklch(0% 0 0);
 
-  /* 全站无衬线：不请求外部字体，走系统栈 */
-  --font-display: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", "Noto Sans Mono", ui-monospace, monospace;
 
   --radius-card: 0; --radius-pill: 0; --rule-hair: 1px;
   --shadow-card: none;
-  --tracking-display: -0.025em; --display-weight: 700;
+  --tracking-display: -0.01em; --display-weight: 400;
 }
 
-/* 深色由同一套灰阶派生，只翻转明度 */
+/* 深色仅翻转明度，不引入任何色相 */
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: oklch(15% 0 0); --color-paper-2: oklch(18.5% 0 0); --color-paper-3: oklch(23% 0 0);
-  --color-ink: oklch(88% 0 0); --color-ink-2: oklch(76% 0 0); --color-muted: oklch(62% 0 0);
-  --color-rule: oklch(32% 0 0); --color-rule-2: oklch(68% 0 0);
-  /* 代码底下沉到 10.5%，靠明度差与描边脱离正文 */
-  --color-code-bg: oklch(10.5% 0 0); --color-code-chip: oklch(22% 0 0);
-  --color-code-rule: oklch(30% 0 0); --color-code-ink: oklch(96% 0 0);
-  --color-accent: oklch(70% 0.16 30); --color-accent-ink: oklch(15% 0 0); --color-focus: oklch(70% 0.16 30);
+  --color-paper: oklch(9% 0 0);
+  --color-ink: oklch(97% 0 0);
+  --color-ink-2: oklch(97% 0 0 / 0.85);
+  --color-muted: oklch(45% 0 0);
+  --color-rule: oklch(100% 0 0 / 0.16);
+  --color-rule-2: oklch(100% 0 0 / 0.85);
+  --color-code-bg: oklch(14% 0 0);
+  --color-code-chip: oklch(21% 0 0);
+  --color-code-rule: oklch(100% 0 0 / 0.16);
+  --color-code-ink: oklch(97% 0 0 / 0.9);
+  --color-accent: oklch(97% 0 0);
+  --color-accent-ink: oklch(9% 0 0);
+  --color-focus: oklch(97% 0 0);
 }

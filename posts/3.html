@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,30 +25,19 @@
 <body>
   <a class="visually-hidden" href="#postContent">跳到正文</a>
 
-  <header class="masthead">
-    <div class="container masthead__inner">
-      <a class="masthead__brand" href="../index.html" aria-label="墨迹，返回首页">墨迹</a>
-      <span class="masthead__edition">第 21 期，2024-01-03</span>
-      <nav class="masthead__nav" aria-label="主导航">
-        <a href="../index.html">文章归档</a>
-        <a href="../index.html#about">关于</a>
-        <button id="themeToggle" type="button" aria-pressed="true">浅色</button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container post">
-    <article>
-      <header class="post__head">
-        <a class="post__back" href="../index.html">返回目录</a>
-        <h1 id="postTitle" class="post__title">Python 各数据类型的高效方法、技巧与魔法</h1>
-        <div class="post__meta">
-          <span id="postCategory">技术</span>
-          <time id="postDate" datetime="2024-01-03">2024-01-03</time>
-        </div>
-        <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">数据类型</span><span class="post__tag">技巧</span><span class="post__tag">魔法</span></div>
-      </header>
-      <div id="postContent" class="post__body"><p>Python 是一种动态类型语言，提供了丰富的数据类型，每种类型都有其独特的方法和特性。掌握这些数据类型的高效使用方法和技巧，可以大大提高你的编程效率和代码质量。本文将详细介绍 Python 中常用数据类型的高效方法、实用技巧和一些"魔法"操作。</p>
+  <div class="shell">
+    <main class="post">
+      <article>
+        <header class="post__head">
+          <a class="post__back" href="../index.html">返回目录</a>
+          <h1 id="postTitle" class="post__title">Python 各数据类型的高效方法、技巧与魔法</h1>
+          <div class="post__meta">
+            <span id="postCategory">技术</span>
+            <time id="postDate" datetime="2024-01-03">2024-01-03</time>
+          </div>
+          <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">数据类型</span><span class="post__tag">技巧</span><span class="post__tag">魔法</span></div>
+        </header>
+        <div id="postContent" class="post__body"><p>Python 是一种动态类型语言，提供了丰富的数据类型，每种类型都有其独特的方法和特性。掌握这些数据类型的高效使用方法和技巧，可以大大提高你的编程效率和代码质量。本文将详细介绍 Python 中常用数据类型的高效方法、实用技巧和一些"魔法"操作。</p>
 
       <h2>1. 数字类型</h2>
       <h3>1.1 整数 (int)</h3>
@@ -471,23 +460,27 @@ sorted_keys = sorted(d.keys())  # ['a', 'b', 'c']</code></pre>
       <p>Python 的数据类型丰富而强大，每种类型都有其独特的方法和技巧。通过掌握这些高效使用方法，你可以写出更简洁、更优雅、更高效的 Python 代码。</p>
       <p>记住，Python 的设计哲学是"简单胜于复杂"，"可读性很重要"。在使用这些技巧时，要确保代码的可读性和可维护性，不要为了追求技巧而牺牲代码的清晰度。</p>
       <p>不断学习和实践这些方法，你会发现 Python 编程变得越来越有趣和高效。享受 Python 的魅力吧！</p></div>
-      <div id="postActions" class="post__actions"></div>
-    </article>
-  </main>
+        <div id="postActions" class="post__actions"></div>
+      </article>
+    </main>
 
-  <footer class="colophon">
-    <div class="container colophon__inner">
-      <div>
-        <p class="colophon__statement">用文字丈量世界</p>
-        <p class="colophon__meta">墨迹，<span id="year"></span>。第 21 期。</p>
+    <aside class="rail" aria-label="站点信息">
+      <div class="rail__top">
+        <nav class="rail__nav">
+          <a href="../index.html">文章归档</a>
+          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <p class="rail__note">第 21 期 · 2026-12-09</p>
       </div>
-      <div class="colophon__links">
-        <a href="../index.html">文章归档</a>
-        <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <div class="rail__bottom">
+        <p class="rail__bio">
+          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">DRGJU</a> 是一个热爱技术与文字的普通人。白天写代码，晚上写文章。
+        </p>
       </div>
-    </div>
-    <div class="container"><p id="notice" class="visually-hidden" role="status"></p></div>
-  </footer>
+    </aside>
+  </div>
+
+  <p id="notice" class="visually-hidden" role="status"></p>
 
   <script type="application/json" id="post-data">{"id":3,"title":"Python 各数据类型的高效方法、技巧与魔法","excerpt":"Python 提供了丰富的数据类型，每种类型都有其独特的方法和技巧。本文将深入探讨 Python 中常用数据类型的高效使用方法、实用技巧和一些令人惊叹的\"魔法\"操作，帮助你充分发挥每种数据类型的潜力。","date":"2024-01-03","category":"技术","tags":["Python","数据类型","技巧","魔法"],"content":"\u003cp>Python 是一种动态类型语言，提供了丰富的数据类型，每种类型都有其独特的方法和特性。掌握这些数据类型的高效使用方法和技巧，可以大大提高你的编程效率和代码质量。本文将详细介绍 Python 中常用数据类型的高效方法、实用技巧和一些\"魔法\"操作。\u003c/p>\n\n      \u003ch2>1. 数字类型\u003c/h2>\n      \u003ch3>1.1 整数 (int)\u003c/h3>\n      \u003cpre>\u003ccode># 位运算技巧\n# 检查数字是否为偶数\nis_even = (x & 1) == 0\n\n# 快速计算 2 的幂\npower_of_two = 1 \u003c\u003c n  # 相当于 2 ** n\n\n# 取模运算的替代\nremainder = x % 4\n# 对于 2 的幂，可以使用位运算\nremainder = x & 3  # 相当于 x % 4\n\n# 快速交换两个变量\na, b = b, a\n\n# 整数除法\n# Python 3 中 // 表示整数除法\nresult = 7 // 3  # 结果为 2\n\n# 绝对值\nabs(-5)  # 结果为 5\n\n# 最大值和最小值\nmax(1, 2, 3)  # 结果为 3\nmin(1, 2, 3)  # 结果为 1\u003c/code>\u003c/pre>\n\n      \u003ch3>1.2 浮点数 (float)\u003c/h3>\n      \u003cpre>\u003ccode># 浮点数比较\n# 避免直接比较浮点数\nimport math\ndef is_close(a, b, rel_tol=1e-09, abs_tol=0.0):\n    return abs(a - b) \u003c= max(rel_tol * max(abs(a), abs(b)), abs_tol)\n\n# 四舍五入\nround(3.14159, 2)  # 结果为 3.14\n\n# 科学计数法\nx = 1e6  # 1000000.0\n\n# 特殊值\nimport math\nmath.inf  # 无穷大\nmath.nan  # 非数字\n\n# 数学函数\nmath.sqrt(25)  # 平方根\nmath.pow(2, 3)  # 幂运算\nmath.sin(math.pi/2)  # 正弦函数\nmath.cos(math.pi)  # 余弦函数\nmath.log(10)  # 自然对数\nmath.log10(100)  # 以 10 为底的对数\u003c/code>\u003c/pre>\n\n      \u003ch2>2. 字符串 (str)\u003c/h2>\n      \u003cpre>\u003ccode># 字符串格式化\nname = \"Alice\"\nage = 30\n\n# f-string (Python 3.6+)\nprint(f\"{name} is {age} years old\")\n\n# format 方法\nprint(\"{} is {} years old\".format(name, age))\n\n# 字符串方法\n# 大小写转换\ns = \"Hello World\"\ns.upper()  # \"HELLO WORLD\"\ns.lower()  # \"hello world\"\ns.title()  # \"Hello World\"\ns.capitalize()  # \"Hello world\"\n\n# 去除空白\ns = \"  Hello World  \"\ns.strip()  # \"Hello World\"\ns.lstrip()  # \"Hello World  \"\ns.rstrip()  # \"  Hello World\"\n\n# 分割和连接\ns = \"a,b,c\"\ns.split(\",\")  # [\"a\", \"b\", \"c\"]\n\ns = [\"a\", \"b\", \"c\"]\n\",\".join(s)  # \"a,b,c\"\n\n# 查找和替换\ns = \"Hello World\"\ns.find(\"World\")  # 6\n s.replace(\"World\", \"Python\")  # \"Hello Python\"\n\n# 检查前缀和后缀\ns = \"file.txt\"\ns.startswith(\"file\")  # True\ns.endswith(\".txt\")  # True\n\n# 字符串反转\ns = \"Python\"\ns[::-1]  # \"nohtyP\"\n\n# 字符串重复\ns = \"Python\"\ns * 3  # \"PythonPythonPython\"\n\n# 检查字符串内容\n\"123\".isdigit()  # True\n\"abc\".isalpha()  # True\n\"abc123\".isalnum()  # True\n\"   \".isspace()  # True\n\n# 格式化数字\npi = 3.1415926535\nprint(f\"pi = {pi:.2f}\")  # pi = 3.14\nprint(f\"pi = {pi:.5f}\")  # pi = 3.14159\u003c/code>\u003c/pre>\n\n      \u003ch2>3. 列表 (list)\u003c/h2>\n      \u003cpre>\u003ccode># 列表创建\n# 列表推导式\nnumbers = [i for i in range(10)]  # [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n\neven_numbers = [i for i in range(10) if i % 2 == 0]  # [0, 2, 4, 6, 8]\n\n# 列表方法\n# 添加元素\nlst = [1, 2, 3]\nlst.append(4)  # [1, 2, 3, 4]\nlst.extend([5, 6])  # [1, 2, 3, 4, 5, 6]\nlst.insert(0, 0)  # [0, 1, 2, 3, 4, 5, 6]\n\n# 删除元素\nlst.remove(0)  # [1, 2, 3, 4, 5, 6]\npopped = lst.pop()  # 6, lst 变为 [1, 2, 3, 4, 5]\npopped_first = lst.pop(0)  # 1, lst 变为 [2, 3, 4, 5]\n\n# 排序\nlst = [3, 1, 4, 1, 5, 9, 2, 6]\nlst.sort()  # [1, 1, 2, 3, 4, 5, 6, 9]\nlst.sort(reverse=True)  # [9, 6, 5, 4, 3, 2, 1, 1]\n\n# 反转\nlst.reverse()  # [1, 1, 2, 3, 4, 5, 6, 9]\n\n# 列表操作\nlst1 = [1, 2, 3]\nlst2 = [4, 5, 6]\ncombined = lst1 + lst2  # [1, 2, 3, 4, 5, 6]\nrepeated = lst1 * 3  # [1, 2, 3, 1, 2, 3, 1, 2, 3]\n\n# 列表索引和切片\nlst = [0, 1, 2, 3, 4, 5]\nlst[0]  # 0\nlst[-1]  # 5\nlst[1:4]  # [1, 2, 3]\nlst[::2]  # [0, 2, 4]\nlst[::-1]  # [5, 4, 3, 2, 1, 0]\n\n# 列表长度\nlen(lst)  # 6\n\n# 检查元素是否存在\n3 in lst  # True\n10 in lst  # False\n\n# 统计元素出现次数\nlst = [1, 2, 2, 3, 3, 3]\nlst.count(2)  # 2\n\n# 查找元素索引\nlst = [1, 2, 3, 4, 5]\nlst.index(3)  # 2\n\n# 列表的高级操作\n# 解包\na, b, *rest = [1, 2, 3, 4, 5]  # a=1, b=2, rest=[3, 4, 5]\n\n# 列表转置（使用 zip）\nmatrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\ntransposed = list(zip(*matrix))  # [(1, 4, 7), (2, 5, 8), (3, 6, 9)]\u003c/code>\u003c/pre>\n\n      \u003ch2>4. 元组 (tuple)\u003c/h2>\n      \u003cpre>\u003ccode># 元组创建\nt = (1, 2, 3)\nt = 1, 2, 3  # 同样创建元组\n\n# 单元素元组\nt = (1,)  # 注意逗号\n\n# 元组操作\n# 索引和切片\nt = (1, 2, 3, 4, 5)\nt[0]  # 1\nt[-1]  # 5\nt[1:4]  # (2, 3, 4)\n\n# 元组长度\nlen(t)  # 5\n\n# 检查元素是否存在\n3 in t  # True\n\n# 元组拼接\nt1 = (1, 2, 3)\nt2 = (4, 5, 6)\nt3 = t1 + t2  # (1, 2, 3, 4, 5, 6)\n\n# 元组重复\nt = (1, 2) * 3  # (1, 2, 1, 2, 1, 2)\n\n# 元组解包\na, b, c = (1, 2, 3)  # a=1, b=2, c=3\n\n# 元组的不可变性\n# t[0] = 10  # 会引发 TypeError\n\n# 元组的优势\n# 1. 比列表更节省内存\n# 2. 可以作为字典键\n# 3. 可以作为集合元素\n# 4. 函数返回多个值时使用元组\n\ndef get_coordinates():\n    return (10, 20)\nx, y = get_coordinates()\u003c/code>\u003c/pre>\n\n      \u003ch2>5. 字典 (dict)\u003c/h2>\n      \u003cpre>\u003ccode># 字典创建\nd = {\"name\": \"Alice\", \"age\": 30}\nd = dict(name=\"Alice\", age=30)\nd = dict([(\"name\", \"Alice\"), (\"age\", 30)])\n\n# 字典方法\n# 获取值\nd = {\"name\": \"Alice\", \"age\": 30}\nd[\"name\"]  # \"Alice\"\nd.get(\"name\")  # \"Alice\"\nd.get(\"address\", \"Unknown\")  # \"Unknown\"（键不存在时返回默认值）\n\n# 设置值\nd[\"address\"] = \"New York\"\n\n# 删除键值对\ndel d[\"age\"]\nd.pop(\"address\")  # 返回值并删除\n\n# 清空字典\nd.clear()\n\n# 获取所有键、值、键值对\nd = {\"name\": \"Alice\", \"age\": 30}\nlist(d.keys())  # [\"name\", \"age\"]\nlist(d.values())  # [\"Alice\", 30]\nlist(d.items())  # [(\"name\", \"Alice\"), (\"age\", 30)]\n\n# 检查键是否存在\n\"name\" in d  # True\n\n# 字典推导式\nd = {i: i**2 for i in range(5)}  # {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}\n\n# 合并字典（Python 3.5+）\nd1 = {\"a\": 1, \"b\": 2}\nd2 = {\"b\": 3, \"c\": 4}\nd3 = {**d1, **d2}  # {\"a\": 1, \"b\": 3, \"c\": 4}\n\n# 字典的高级操作\n# 默认字典\nfrom collections import defaultdict\n\n# 创建一个默认值为列表的字典\nd = defaultdict(list)\nd[\"fruits\"].append(\"apple\")\nd[\"fruits\"].append(\"banana\")  # d = {\"fruits\": [\"apple\", \"banana\"]}\n\n# 计数器\nfrom collections import Counter\n\nfruits = [\"apple\", \"banana\", \"apple\", \"orange\", \"banana\", \"apple\"]\ncount = Counter(fruits)  # Counter({\"apple\": 3, \"banana\": 2, \"orange\": 1})\n\n# 有序字典（Python 3.7+ 中普通字典已经有序）\nfrom collections import OrderedDict\n\nd = OrderedDict()\nd[\"a\"] = 1\nd[\"b\"] = 2\nd[\"c\"] = 3  # 保持插入顺序\u003c/code>\u003c/pre>\n\n      \u003ch2>6. 集合 (set)\u003c/h2>\n      \u003cpre>\u003ccode># 集合创建\ns = {1, 2, 3}\ns = set([1, 2, 3])\ns = set(\"hello\")  # {'h', 'e', 'l', 'o'}\n\n# 空集合\ns = set()  # 注意：{} 创建的是空字典\n\n# 集合操作\n# 添加元素\ns = {1, 2, 3}\ns.add(4)  # {1, 2, 3, 4}\n\n# 删除元素\ns.remove(4)  # {1, 2, 3}\ns.discard(5)  # 不会引发错误\npopped = s.pop()  # 随机删除一个元素\n\n# 清空集合\ns.clear()\n\n# 集合运算\ns1 = {1, 2, 3}\ns2 = {3, 4, 5}\n\n# 并集\ns1 | s2  # {1, 2, 3, 4, 5}\ns1.union(s2)  # 同上\n\n# 交集\ns1 & s2  # {3}\ns1.intersection(s2)  # 同上\n\n# 差集\ns1 - s2  # {1, 2}\ns1.difference(s2)  # 同上\n\n# 对称差集\ns1 ^ s2  # {1, 2, 4, 5}\ns1.symmetric_difference(s2)  # 同上\n\n# 子集和超集\ns1 = {1, 2, 3}\ns2 = {1, 2}\ns2.issubset(s1)  # True\ns1.issuperset(s2)  # True\n\n# 集合推导式\ns = {i**2 for i in range(5)}  # {0, 1, 4, 9, 16}\n\n# 集合的应用\n# 去重\nlst = [1, 2, 2, 3, 3, 3]\nunique_lst = list(set(lst))  # [1, 2, 3]\n\n# 检查元素是否存在（集合的成员检查比列表快）\ns = set(range(10000))\n5000 in s  # 快速检查\u003c/code>\u003c/pre>\n\n      \u003ch2>7. 布尔值 (bool) 和 None\u003c/h2>\n      \u003cpre>\u003ccode># 布尔值\nTrue and False  # False\nTrue or False  # True\nnot True  # False\n\n# 真值测试\n# 以下值在布尔上下文中被视为 False：\n# False, None, 0, 0.0, \"\", [], {}, set()\n\n# 其他所有值都被视为 True\n\n# None\n# None 表示\"无\"或\"空\"\nx = None\n\n# 检查 None\nif x is None:\n    print(\"x is None\")\n\n# 注意：使用 is 而不是 == 来比较 None\nx = None\nx is None  # True\nx == None  # True，但不推荐\u003c/code>\u003c/pre>\n\n      \u003ch2>8. 高级数据类型技巧\u003c/h2>\n      \u003ch3>8.1 链式比较\u003c/h3>\n      \u003cpre>\u003ccode># 链式比较\nx = 5\n1 \u003c x \u003c 10  # True\n1 \u003c= x \u003c= 5  # True\n\n# 等价于\n1 \u003c x and x \u003c 10\u003c/code>\u003c/pre>\n\n      \u003ch3>8.2 多重赋值\u003c/h3>\n      \u003cpre>\u003ccode># 多重赋值\na, b, c = 1, 2, 3\n\n# 交换变量\na, b = b, a\n\n# 解包\nt = (1, 2, 3)\na, b, c = t\n\nlst = [4, 5, 6]\na, b, c = lst\u003c/code>\u003c/pre>\n\n      \u003ch3>8.3 三元运算符\u003c/h3>\n      \u003cpre>\u003ccode># 三元运算符\nx = 10\ny = \"Even\" if x % 2 == 0 else \"Odd\"\n\n# 等价于\nif x % 2 == 0:\n    y = \"Even\"\nelse:\n    y = \"Odd\"\u003c/code>\u003c/pre>\n\n      \u003ch3>8.4 字符串和列表的魔法\u003c/h3>\n      \u003cpre>\u003ccode># 字符串分割成列表\ns = \"Hello World\"\nlist(s)  # ['H', 'e', 'l', 'l', 'o', ' ', 'W', 'o', 'r', 'l', 'd']\n\n# 列表连接成字符串\nlst = ['H', 'e', 'l', 'l', 'o']\n\" \".join(lst)  # \"H e l l o\"\n\n# 列表旋转\nlst = [1, 2, 3, 4, 5]\nrotated = lst[1:] + lst[:1]  # [2, 3, 4, 5, 1]\n\n# 列表洗牌\nimport random\nlst = [1, 2, 3, 4, 5]\nrandom.shuffle(lst)  # 随机打乱\u003c/code>\u003c/pre>\n\n      \u003ch3>8.5 字典的魔法\u003c/h3>\n      \u003cpre>\u003ccode># 字典默认值\nfrom collections import defaultdict\n\n# 自动创建不存在的键\nd = defaultdict(int)\nd[\"count\"] += 1  # d = {\"count\": 1}\n\n# 字典按值排序\nd = {\"a\": 3, \"b\": 1, \"c\": 2}\nsorted_items = sorted(d.items(), key=lambda x: x[1])  # [('b', 1), ('c', 2), ('a', 3)]\n\n# 字典按键排序\nsorted_keys = sorted(d.keys())  # ['a', 'b', 'c']\u003c/code>\u003c/pre>\n\n      \u003ch2>结语\u003c/h2>\n      \u003cp>Python 的数据类型丰富而强大，每种类型都有其独特的方法和技巧。通过掌握这些高效使用方法，你可以写出更简洁、更优雅、更高效的 Python 代码。\u003c/p>\n      \u003cp>记住，Python 的设计哲学是\"简单胜于复杂\"，\"可读性很重要\"。在使用这些技巧时，要确保代码的可读性和可维护性，不要为了追求技巧而牺牲代码的清晰度。\u003c/p>\n      \u003cp>不断学习和实践这些方法，你会发现 Python 编程变得越来越有趣和高效。享受 Python 的魅力吧！\u003c/p>"}</script>
   <div class="float-slot float-slot--music" id="musicControl" data-playing="false">

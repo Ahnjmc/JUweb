@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,30 +25,19 @@
 <body>
   <a class="visually-hidden" href="#postContent">跳到正文</a>
 
-  <header class="masthead">
-    <div class="container masthead__inner">
-      <a class="masthead__brand" href="../index.html" aria-label="墨迹，返回首页">墨迹</a>
-      <span class="masthead__edition">第 21 期，2024-01-04</span>
-      <nav class="masthead__nav" aria-label="主导航">
-        <a href="../index.html">文章归档</a>
-        <a href="../index.html#about">关于</a>
-        <button id="themeToggle" type="button" aria-pressed="true">浅色</button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container post">
-    <article>
-      <header class="post__head">
-        <a class="post__back" href="../index.html">返回目录</a>
-        <h1 id="postTitle" class="post__title">Python 使用 boto3 模块操作 DynamoDB 和 S3</h1>
-        <div class="post__meta">
-          <span id="postCategory">技术</span>
-          <time id="postDate" datetime="2024-01-04">2024-01-04</time>
-        </div>
-        <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">boto3</span><span class="post__tag">DynamoDB</span><span class="post__tag">S3</span><span class="post__tag">AWS</span></div>
-      </header>
-      <div id="postContent" class="post__body"><p>boto3 是 AWS 的官方 Python SDK，提供了与 AWS 服务交互的完整功能。在 Python 中使用 boto3 可以轻松操作各种 AWS 服务，如 DynamoDB、S3、EC2 等。本文将重点介绍如何使用 boto3 操作 DynamoDB 和 S3 这两个常用的 AWS 服务。</p>
+  <div class="shell">
+    <main class="post">
+      <article>
+        <header class="post__head">
+          <a class="post__back" href="../index.html">返回目录</a>
+          <h1 id="postTitle" class="post__title">Python 使用 boto3 模块操作 DynamoDB 和 S3</h1>
+          <div class="post__meta">
+            <span id="postCategory">技术</span>
+            <time id="postDate" datetime="2024-01-04">2024-01-04</time>
+          </div>
+          <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">boto3</span><span class="post__tag">DynamoDB</span><span class="post__tag">S3</span><span class="post__tag">AWS</span></div>
+        </header>
+        <div id="postContent" class="post__body"><p>boto3 是 AWS 的官方 Python SDK，提供了与 AWS 服务交互的完整功能。在 Python 中使用 boto3 可以轻松操作各种 AWS 服务，如 DynamoDB、S3、EC2 等。本文将重点介绍如何使用 boto3 操作 DynamoDB 和 S3 这两个常用的 AWS 服务。</p>
 
       <h2>1. 环境准备</h2>
       <p>首先，我们需要安装 boto3 库并配置 AWS 凭证。</p>
@@ -435,23 +424,27 @@ dynamodb = boto3.client('dynamodb', config=config)</code></pre>
       <p>boto3 是一个功能强大的库，提供了与 AWS 服务交互的完整能力。本文介绍了使用 boto3 操作 S3 和 DynamoDB 的常用方法，包括基本的 CRUD 操作和一些高级技巧。</p>
       <p>在实际使用中，你可能需要根据具体的业务需求进行调整和扩展。AWS 提供了详细的文档和示例，你可以参考官方文档来了解更多高级功能和最佳实践。</p>
       <p>记住，在生产环境中使用 AWS 服务时，要注意安全性、成本控制和性能优化。合理使用 boto3 可以帮助你构建可靠、高效的云应用。</p></div>
-      <div id="postActions" class="post__actions"></div>
-    </article>
-  </main>
+        <div id="postActions" class="post__actions"></div>
+      </article>
+    </main>
 
-  <footer class="colophon">
-    <div class="container colophon__inner">
-      <div>
-        <p class="colophon__statement">用文字丈量世界</p>
-        <p class="colophon__meta">墨迹，<span id="year"></span>。第 21 期。</p>
+    <aside class="rail" aria-label="站点信息">
+      <div class="rail__top">
+        <nav class="rail__nav">
+          <a href="../index.html">文章归档</a>
+          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <p class="rail__note">第 21 期 · 2026-12-09</p>
       </div>
-      <div class="colophon__links">
-        <a href="../index.html">文章归档</a>
-        <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <div class="rail__bottom">
+        <p class="rail__bio">
+          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">DRGJU</a> 是一个热爱技术与文字的普通人。白天写代码，晚上写文章。
+        </p>
       </div>
-    </div>
-    <div class="container"><p id="notice" class="visually-hidden" role="status"></p></div>
-  </footer>
+    </aside>
+  </div>
+
+  <p id="notice" class="visually-hidden" role="status"></p>
 
   <script type="application/json" id="post-data">{"id":4,"title":"Python 使用 boto3 模块操作 DynamoDB 和 S3","excerpt":"boto3 是 AWS 的官方 Python SDK，用于与 AWS 服务进行交互。本文将介绍如何使用 boto3 模块操作 DynamoDB 和 S3 这两个常用的 AWS 服务，包括基本的 CRUD 操作和常见的使用场景。","date":"2024-01-04","category":"技术","tags":["Python","boto3","DynamoDB","S3","AWS"],"content":"\u003cp>boto3 是 AWS 的官方 Python SDK，提供了与 AWS 服务交互的完整功能。在 Python 中使用 boto3 可以轻松操作各种 AWS 服务，如 DynamoDB、S3、EC2 等。本文将重点介绍如何使用 boto3 操作 DynamoDB 和 S3 这两个常用的 AWS 服务。\u003c/p>\n\n      \u003ch2>1. 环境准备\u003c/h2>\n      \u003cp>首先，我们需要安装 boto3 库并配置 AWS 凭证。\u003c/p>\n      \u003cpre>\u003ccode># 安装 boto3\npip install boto3\n\n# 配置 AWS 凭证\n# 方法 1: 使用 AWS CLI 配置\n# aws configure\n\n# 方法 2: 设置环境变量\nexport AWS_ACCESS_KEY_ID=your_access_key\nexport AWS_SECRET_ACCESS_KEY=your_secret_key\nexport AWS_REGION=us-east-1\n\n# 方法 3: 在代码中直接设置\nimport boto3\nfrom botocore.exceptions import NoCredentialsError\n\n# 创建 boto3 客户端\ns3 = boto3.client('s3',\n                  aws_access_key_id='your_access_key',\n                  aws_secret_access_key='your_secret_key',\n                  region_name='us-east-1')\n\n# 创建 DynamoDB 客户端\ndynamodb = boto3.client('dynamodb',\n                       aws_access_key_id='your_access_key',\n                       aws_secret_access_key='your_secret_key',\n                       region_name='us-east-1')\u003c/code>\u003c/pre>\n\n      \u003ch2>2. S3 操作\u003c/h2>\n      \u003ch3>2.1 创建存储桶\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ns3 = boto3.client('s3')\n\ntry:\n    # 创建存储桶\n    bucket_name = 'my-bucket-123456'  # 存储桶名称必须全局唯一\n    s3.create_bucket(Bucket=bucket_name)\n    print(f\"存储桶 {bucket_name} 创建成功\")\nexcept Exception as e:\n    print(f\"创建存储桶失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>2.2 上传文件\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ns3 = boto3.client('s3')\n\nbucket_name = 'my-bucket-123456'\nlocal_file = 'example.txt'\ns3_key = 'documents/example.txt'  # S3 中的文件路径\n\ntry:\n    # 上传文件\n    s3.upload_file(local_file, bucket_name, s3_key)\n    print(f\"文件 {local_file} 上传成功\")\nexcept Exception as e:\n    print(f\"上传文件失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>2.3 下载文件\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ns3 = boto3.client('s3')\n\nbucket_name = 'my-bucket-123456'\ns3_key = 'documents/example.txt'\ndownload_path = 'downloaded_example.txt'\n\ntry:\n    # 下载文件\n    s3.download_file(bucket_name, s3_key, download_path)\n    print(f\"文件 {s3_key} 下载成功\")\nexcept Exception as e:\n    print(f\"下载文件失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>2.4 列出存储桶中的文件\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ns3 = boto3.client('s3')\n\nbucket_name = 'my-bucket-123456'\n\ntry:\n    # 列出存储桶中的文件\n    response = s3.list_objects_v2(Bucket=bucket_name)\n    \n    if 'Contents' in response:\n        print(f\"存储桶 {bucket_name} 中的文件:\")\n        for item in response['Contents']:\n            print(f\"- {item['Key']} (大小: {item['Size']} 字节)\")\n    else:\n        print(f\"存储桶 {bucket_name} 为空\")\nexcept Exception as e:\n    print(f\"列出文件失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>2.5 删除文件\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ns3 = boto3.client('s3')\n\nbucket_name = 'my-bucket-123456'\ns3_key = 'documents/example.txt'\n\ntry:\n    # 删除文件\n    s3.delete_object(Bucket=bucket_name, Key=s3_key)\n    print(f\"文件 {s3_key} 删除成功\")\nexcept Exception as e:\n    print(f\"删除文件失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>2.6 生成预签名 URL\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\nfrom datetime import datetime, timedelta\n\ns3 = boto3.client('s3')\n\nbucket_name = 'my-bucket-123456'\ns3_key = 'documents/example.txt'\n\n# 设置 URL 过期时间（例如 1 小时）\nexpiration = datetime.now() + timedelta(hours=1)\n\ntry:\n    # 生成预签名 URL\n    presigned_url = s3.generate_presigned_url(\n        'get_object',\n        Params={'Bucket': bucket_name, 'Key': s3_key},\n        ExpiresIn=3600  # 过期时间（秒）\n    )\n    print(f\"预签名 URL: {presigned_url}\")\nexcept Exception as e:\n    print(f\"生成预签名 URL 失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch2>3. DynamoDB 操作\u003c/h2>\n      \u003ch3>3.1 创建表\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ndynamodb = boto3.client('dynamodb')\n\ntable_name = 'users'\n\ntry:\n    # 创建表\n    response = dynamodb.create_table(\n        TableName=table_name,\n        KeySchema=[\n            {'AttributeName': 'id', 'KeyType': 'HASH'}  # 分区键\n        ],\n        AttributeDefinitions=[\n            {'AttributeName': 'id', 'AttributeType': 'N'}\n        ],\n        ProvisionedThroughput={\n            'ReadCapacityUnits': 5,\n            'WriteCapacityUnits': 5\n        }\n    )\n    print(f\"表 {table_name} 创建成功\")\nexcept Exception as e:\n    print(f\"创建表失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>3.2 插入数据\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\n# 使用资源 API 更方便\ndynamodb = boto3.resource('dynamodb')\ntable = dynamodb.Table('users')\n\ntry:\n    # 插入数据\n    response = table.put_item(\n        Item={\n            'id': 1,\n            'name': 'Alice',\n            'age': 30,\n            'email': 'alice@example.com'\n        }\n    )\n    print(\"数据插入成功\")\nexcept Exception as e:\n    print(f\"插入数据失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>3.3 查询数据\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ndynamodb = boto3.resource('dynamodb')\ntable = dynamodb.Table('users')\n\ntry:\n    # 根据主键查询\n    response = table.get_item(\n        Key={'id': 1}\n    )\n    \n    if 'Item' in response:\n        print(\"查询结果:\")\n        print(response['Item'])\n    else:\n        print(\"未找到数据\")\nexcept Exception as e:\n    print(f\"查询数据失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>3.4 更新数据\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ndynamodb = boto3.resource('dynamodb')\ntable = dynamodb.Table('users')\n\ntry:\n    # 更新数据\n    response = table.update_item(\n        Key={'id': 1},\n        UpdateExpression='SET age = :val1, email = :val2',\n        ExpressionAttributeValues={\n            ':val1': 31,\n            ':val2': 'alice.new@example.com'\n        },\n        ReturnValues='UPDATED_NEW'\n    )\n    print(\"数据更新成功\")\n    print(f\"更新的值: {response['Attributes']}\")\nexcept Exception as e:\n    print(f\"更新数据失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>3.5 删除数据\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ndynamodb = boto3.resource('dynamodb')\ntable = dynamodb.Table('users')\n\ntry:\n    # 删除数据\n    response = table.delete_item(\n        Key={'id': 1}\n    )\n    print(\"数据删除成功\")\nexcept Exception as e:\n    print(f\"删除数据失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>3.6 扫描表\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ndynamodb = boto3.resource('dynamodb')\ntable = dynamodb.Table('users')\n\ntry:\n    # 扫描整个表\n    response = table.scan()\n    \n    items = response['Items']\n    print(f\"表中有 {len(items)} 条数据:\")\n    for item in items:\n        print(item)\n        \n    # 处理分页\n    while 'LastEvaluatedKey' in response:\n        response = table.scan(ExclusiveStartKey=response['LastEvaluatedKey'])\n        items.extend(response['Items'])\n        for item in response['Items']:\n            print(item)\n            \nexcept Exception as e:\n    print(f\"扫描表失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch2>4. 高级操作\u003c/h2>\n      \u003ch3>4.1 S3 批量操作\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\nfrom concurrent.futures import ThreadPoolExecutor\n\ns3 = boto3.client('s3')\nbucket_name = 'my-bucket-123456'\n\n# 批量上传文件\ndef upload_file(file_path, key):\n    try:\n        s3.upload_file(file_path, bucket_name, key)\n        print(f\"上传成功: {key}\")\n    except Exception as e:\n        print(f\"上传失败 {key}: {e}\")\n\n# 要上传的文件列表\nfiles = [\n    ('file1.txt', 'documents/file1.txt'),\n    ('file2.txt', 'documents/file2.txt'),\n    ('file3.txt', 'documents/file3.txt')\n]\n\n# 使用线程池批量上传\nwith ThreadPoolExecutor(max_workers=5) as executor:\n    executor.map(lambda x: upload_file(x[0], x[1]), files)\u003c/code>\u003c/pre>\n\n      \u003ch3>4.2 DynamoDB 批量写入\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\nfrom boto3.dynamodb.conditions import Key\n\ndynamodb = boto3.resource('dynamodb')\ntable = dynamodb.Table('users')\n\n# 批量写入数据\ntry:\n    with table.batch_writer() as batch:\n        batch.put_item(Item={'id': 2, 'name': 'Bob', 'age': 25, 'email': 'bob@example.com'})\n        batch.put_item(Item={'id': 3, 'name': 'Charlie', 'age': 35, 'email': 'charlie@example.com'})\n        batch.put_item(Item={'id': 4, 'name': 'David', 'age': 40, 'email': 'david@example.com'})\n    print(\"批量写入成功\")\nexcept Exception as e:\n    print(f\"批量写入失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>4.3 使用 DynamoDB 查询条件\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\nfrom boto3.dynamodb.conditions import Key, Attr\n\ndynamodb = boto3.resource('dynamodb')\ntable = dynamodb.Table('users')\n\n# 创建全局二级索引（如果还没有）\n# 注意：需要在创建表时定义索引\n\n# 使用索引查询\ntry:\n    # 假设我们有一个按年龄排序的索引\n    response = table.query(\n        IndexName='AgeIndex',\n        KeyConditionExpression=Key('age').eq(30)\n    )\n    \n    print(\"查询结果:\")\n    for item in response['Items']:\n        print(item)\n        \nexcept Exception as e:\n    print(f\"查询失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch2>5. 最佳实践\u003c/h2>\n      \u003ch3>5.1 错误处理\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\nfrom botocore.exceptions import ClientError\n\ns3 = boto3.client('s3')\n\ntry:\n    response = s3.get_object(Bucket='my-bucket', Key='non-existent-file.txt')\nexcept ClientError as e:\n    if e.response['Error']['Code'] == 'NoSuchKey':\n        print(\"文件不存在\")\n    elif e.response['Error']['Code'] == 'NoSuchBucket':\n        print(\"存储桶不存在\")\n    else:\n        print(f\"发生错误: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>5.2 使用上下文管理器\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\n\ns3 = boto3.client('s3')\n\nbucket_name = 'my-bucket-123456'\nkey = 'documents/example.txt'\n\n# 下载文件并处理\ntry:\n    with open('downloaded_file.txt', 'wb') as f:\n        s3.download_fileobj(bucket_name, key, f)\n    print(\"文件下载成功\")\nexcept Exception as e:\n    print(f\"下载失败: {e}\")\u003c/code>\u003c/pre>\n\n      \u003ch3>5.3 配置重试策略\u003c/h3>\n      \u003cpre>\u003ccode>import boto3\nfrom botocore.config import Config\n\n# 配置重试策略\nconfig = Config(\n    retries={\n        'max_attempts': 10,\n        'mode': 'standard'\n    }\n)\n\ns3 = boto3.client('s3', config=config)\ndynamodb = boto3.client('dynamodb', config=config)\u003c/code>\u003c/pre>\n\n      \u003ch2>结语\u003c/h2>\n      \u003cp>boto3 是一个功能强大的库，提供了与 AWS 服务交互的完整能力。本文介绍了使用 boto3 操作 S3 和 DynamoDB 的常用方法，包括基本的 CRUD 操作和一些高级技巧。\u003c/p>\n      \u003cp>在实际使用中，你可能需要根据具体的业务需求进行调整和扩展。AWS 提供了详细的文档和示例，你可以参考官方文档来了解更多高级功能和最佳实践。\u003c/p>\n      \u003cp>记住，在生产环境中使用 AWS 服务时，要注意安全性、成本控制和性能优化。合理使用 boto3 可以帮助你构建可靠、高效的云应用。\u003c/p>"}</script>
   <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
