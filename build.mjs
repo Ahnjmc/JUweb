@@ -22,17 +22,18 @@ function fill(template, values) {
   );
 }
 
-function renderRow(article, base) {
+function renderRow(article, base, index) {
   const href = `${base}posts/${article.id}.html`;
   const meta = [article.category, ...article.tags].filter(Boolean).join('，');
+  const seq = String(index).padStart(2, '0');
   return `<article class="row">
-          <time class="row__date" datetime="${escapeHTML(article.date)}">${escapeHTML(article.date)}</time>
+          <span class="row__index" aria-hidden="true">${seq}</span>
           <div>
             <h3 class="row__title"><a href="${href}">${escapeHTML(article.title)}</a></h3>
             <p class="row__excerpt">${escapeHTML(article.excerpt)}</p>
             <p class="row__meta">${escapeHTML(meta)}</p>
           </div>
-          <a class="row__link" href="${href}" aria-label="读《${escapeHTML(article.title)}》">读这一篇</a>
+          <time class="row__date" datetime="${escapeHTML(article.date)}">${escapeHTML(article.date)}</time>
         </article>`;
 }
 
@@ -69,7 +70,7 @@ function indexValues(template, controlsTemplate, payload, articles, page, inPage
     LATEST_TITLE: escapeHTML(latest.title),
     LATEST_DATE: escapeHTML(latest.date),
     LATEST_CATEGORY: escapeHTML(latest.category),
-    ARTICLE_ROWS: items.map((article) => renderRow(article, base)).join('\n        '),
+    ARTICLE_ROWS: items.map((article, i) => renderRow(article, base, (page - 1) * ITEMS_PER_PAGE + i + 1)).join('\n        '),
     PAGINATION: renderPagination(page, totalPages(articles.length, ITEMS_PER_PAGE), inPageDir),
     CONTROLS: fill(controlsTemplate, { BASE: base })
   });
