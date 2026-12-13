@@ -12,7 +12,9 @@
   --rail-width: 30%; --rail-min: 340px; --rail-max: 460px;
   --edge: 29px;
   --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
-  --measure: 68ch; --measure-wide: 1040px;
+  /* 正文测量宽度。不用 ch：Instrument Sans 的「0」字宽偏大，68ch 实测解析为 783px，
+     中文一行达 45 字，偏宽。改用 rem 基准，40rem ≈ 640px ≈ 中文 37 字一行 */
+  --measure: 40rem; --measure-wide: 1040px;
 
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 

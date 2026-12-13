@@ -154,8 +154,15 @@
 .rail__facts dd { margin: 0; color: var(--color-ink); font-variant-numeric: tabular-nums; }
 
 /* ===== 文章页：单栏，只显示文章内容 ===== */
-.post { padding: var(--space-3xl) var(--edge) var(--section-gap); min-width: 0; max-width: 1100px; }
-.post__head { padding-bottom: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.post { padding: var(--space-3xl) var(--edge) var(--section-gap); min-width: 0; max-width: 1280px; margin-inline: auto; }
+/* 标题区与正文同轴：同样收窄到测量宽度并居中 */
+.post__head {
+  width: 100%;
+  max-width: var(--measure);
+  margin-inline: auto;
+  padding-bottom: var(--space-lg);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
 .post__back { font-family: var(--font-outlier); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 0.16em; }
 .post__back:hover { text-decoration-thickness: 2px; }
 .post__title {
@@ -175,18 +182,37 @@
   font-variant-numeric: tabular-nums;
 }
 .post__tags { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
+/* 客户端渲染的「返回目录」链接，与正文同轴居中 */
+.post__actions {
+  width: 100%;
+  max-width: var(--measure);
+  margin: var(--space-2xl) auto 0;
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+}
+.post__actions a { text-decoration: underline; text-underline-offset: 0.16em; }
+.post__actions a:hover { text-decoration-thickness: 2px; }
 
-/* 正文：68ch 测量宽度。表格与代码块跨到更宽的列，避免被窄栏压成竖排 */
+/* 正文：文字居中，68ch 测量宽度；代码块与表格铺满容器 */
 .post__body {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  column-gap: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin-top: var(--space-xl);
   font-size: var(--text-lg);
   line-height: 1.75;
 }
-.post__body > * { grid-column: 1 / span 7; max-width: var(--measure); }
-.post__body > table, .post__body > pre, .post__body > figure { grid-column: 1 / span 10; max-width: none; }
+/* 文字类元素：定宽居中 */
+.post__body > * {
+  width: 100%;
+  max-width: var(--measure);
+}
+/* 代码块与表格：铺满整个正文容器 */
+.post__body > pre,
+.post__body > table {
+  width: 100%;
+  max-width: none;
+}
 .post__body h2 { margin-top: var(--space-2xl); margin-bottom: var(--space-md); font-size: var(--text-xl); line-height: 1.35; }
 .post__body h3 { margin-top: var(--space-xl); margin-bottom: var(--space-xs); font-size: var(--text-lg); }
 .post__body h4 { margin-top: var(--space-lg); margin-bottom: var(--space-2xs); font-size: var(--text-md); font-weight: 500; }
@@ -266,7 +292,6 @@
   .entry__thumb, .entry__thumb--empty { width: 4.5rem; height: 4.5rem; }
   .entry__side { grid-column: 2; flex-direction: row; flex-wrap: wrap; gap: var(--space-md); align-items: baseline; }
   .entry__tags { flex-direction: row; flex-wrap: wrap; gap: var(--space-sm); }
-  .post__body { grid-template-columns: minmax(0, 1fr); }
-  .post__body > *, .post__body > table, .post__body > pre { grid-column: 1 / span 1; max-width: none; }
+  .post__body > *, .post__body > table, .post__body > pre { max-width: none; }
   .brand__nav { margin-left: 0; width: 100%; }
 }

@@ -35,7 +35,7 @@
 
 - 独立 `title`、`description`、canonical、OG、`article:published_time`。
 - 报头、返回目录链接、大标题、分类与日期、标签、静态消毒后的正文。
-- 标题区保持全宽原样（标题 `max-width: 26ch`、双线横跨容器）；只有正文收进**居中的 68ch 阅读栏**（约 34 个汉字/行）。
+- 标题区与正文同轴居中（标题 `max-width: 26ch`、底部 1px 实线）；正文收进**居中的 40rem 阅读栏**（约 37 个汉字/行），代码块与表格铺满内容宽度。
 - 内嵌 `<script type="application/json" id="post-data">` 供 `post.js` 二次渲染（正文已静态存在，脚本失败也不影响阅读）。
 - 保留 `#postTitle`、`#postCategory`、`#postDate`、`#postTags`、`#postContent`、`#postActions`、`#post-data`、`#notice`、`#year`。
 

@@ -31,7 +31,7 @@
 - **右栏 `.rail`**：`position: sticky; top: 0; height: 100vh`，`justify-content: space-between` 让顶部简介与底部数据各自贴边。68rem 以下取消吸顶、落到左栏之上。
 - **左栏 `.main-col`**：报头行、首屏、文章清单纵向排列。
 - **文章清单 `.entry`**：`grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 13rem)`，首列是题图缩略图，中列标题与摘要，右列日期与灰色标签竖排（`<ul>` 逐条一行），标签最多 6 条（`build.mjs` 截断）。48rem 以下缩略图缩到 4.5rem、日期与标签移到标题下方。
-- **文章正文 `.post__body`**：10 栏 grid，普通元素占 1–7 栏且 `max-width: var(--measure)`（68ch），`table` / `pre` / `figure` 占 1–10 栏突破窄栏。这是必须保留的处理：早期把表格与正文同栏时，7 列排障表被压成竖排。
+- **文章正文 `.post__body`**：纵向 flex 居中，文字定宽 `--measure`（40rem = 640px，中文约 37 字一行），`pre` / `table` 铺满容器。这是必须保留的处理：早期把表格与正文同栏时，7 列排障表被压成竖排。
 - **刊记 band**：`.colophon-mast__brand` 占 1–3 栏、`.colophon-mast__about` 占 5–8 栏、`.colophon-mast__facts` 占 10–12 栏。
 
 ## 首屏与右栏
@@ -44,11 +44,11 @@
 
 ## 文章页排版
 
-- **单栏**：文章页**没有右侧栏**，只显示文章内容，容器上限 1100px。
+- **单栏**：文章页**没有右侧栏**，只显示文章内容，容器上限 1280px（给铺满的代码块留空间）。
 - 标题区：返回目录链接 + 大标题（`--text-display-s`，`max-width: 26ch`）+ 分类与日期 + 标签，底部 1px 实线。
-- 正文 `.post__body` 用 68ch 测量宽度（`--measure`），行高 1.75，字号 `--text-lg`（17.28px）。
+- **正文居中，代码块铺满**：`.post__body` 改为 `display:flex; flex-direction:column; align-items:center`。文字类元素 `width:100%; max-width:var(--measure)` 定宽居中；`pre` 与 `table` `max-width:none` 铺满整个容器。标题区 `.post__head` 与末尾 `.post__actions` 同样收窄到 `--measure` 并居中，保证整页一条中轴。
 - **正文不含图片**：题图已在构建期由 `core.js` 的 `extractCover()` 摘出，改为首页列表里的缩略图；文章页只保留文字内容。
-- 表格与代码块跨到第 10 栏，宽度不受 68ch 限制。
+- 代码块与表格铺满内容宽度，不受 40rem 限制。
 - 窄屏时正文栏自然占满容器宽度；正文保持 17.28px / 1.75 行高。
 
 ## 代码块
