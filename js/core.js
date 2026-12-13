@@ -32,6 +32,20 @@ export function tagsToInput(tags) {
   return (Array.isArray(tags) ? tags : []).join(', ');
 }
 
+/**
+ * 摘出正文里的题图（首个 <figure> 内的 <img>），并返回剥离图片后的正文。
+ * 图片在首页列表里以缩略图呈现，文章页只保留文字内容。
+ */
+export function extractCover(content) {
+  const html = String(content ?? '');
+  const figure = html.match(/<figure\b[\s\S]*?<\/figure>/i);
+  if (!figure) return { cover: null, body: html };
+  const img = figure[0].match(/<img\b[^>]*\bsrc="([^"]+)"/i);
+  const alt = figure[0].match(/<img\b[^>]*\balt="([^"]*)"/i);
+  const cover = img ? { src: img[1], alt: alt ? alt[1] : '' } : null;
+  return { cover, body: html.replace(figure[0], '') };
+}
+
 /** 单篇文章规范化：坏数据不进入渲染层。 */
 export function normalizeArticle(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -39,6 +53,7 @@ export function normalizeArticle(raw) {
   if (!Number.isFinite(id) || id < 1) return null;
 
   const date = String(raw.date ?? '');
+  const { cover, body } = extractCover(raw.content);
   return {
     id: Math.trunc(id),
     title: String(raw.title ?? '').trim() || '未命名文章',
@@ -46,7 +61,8 @@ export function normalizeArticle(raw) {
     date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : localDateISO(),
     category: String(raw.category ?? '').trim() || '未分类',
     tags: parseTags(raw.tags),
-    content: String(raw.content ?? '')
+    cover,
+    content: body
   };
 }
 

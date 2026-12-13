@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{TITLE}} | 墨迹</title>
+  <title>{{TITLE}} | DRGJU</title>
   <meta name="description" content="{{DESCRIPTION}}">
   <meta property="og:type" content="article">
   <meta property="og:title" content="{{TITLE}}">
@@ -25,38 +25,21 @@
 <body>
   <a class="visually-hidden" href="#postContent">跳到正文</a>
 
-  <div class="shell">
-    <main class="post">
-      <article>
-        <header class="post__head">
-          <a class="post__back" href="../index.html">返回目录</a>
-          <h1 id="postTitle" class="post__title">{{TITLE}}</h1>
-          <div class="post__meta">
-            <span id="postCategory">{{CATEGORY}}</span>
-            <time id="postDate" datetime="{{DATE}}">{{DATE}}</time>
-          </div>
-          <div id="postTags" class="post__tags">{{TAGS}}</div>
-        </header>
-        <div id="postContent" class="post__body">{{BODY}}</div>
-        <div id="postActions" class="post__actions"></div>
-      </article>
-    </main>
-
-    <aside class="rail" aria-label="站点信息">
-      <div class="rail__top">
-        <nav class="rail__nav">
-          <a href="../index.html">文章归档</a>
-          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a>
-        </nav>
-        <p class="rail__note">第 {{VERSION}} 期 · {{UPDATED_AT}}</p>
-      </div>
-      <div class="rail__bottom">
-        <p class="rail__bio">
-          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">DRGJU</a> 是一个热爱技术与文字的普通人。白天写代码，晚上写文章。
-        </p>
-      </div>
-    </aside>
-  </div>
+  <main class="post">
+    <article>
+      <header class="post__head">
+        <a class="post__back" href="../index.html">返回目录</a>
+        <h1 id="postTitle" class="post__title">{{TITLE}}</h1>
+        <div class="post__meta">
+          <span id="postCategory">{{CATEGORY}}</span>
+          <time id="postDate" datetime="{{DATE}}">{{DATE}}</time>
+        </div>
+        <div id="postTags" class="post__tags">{{TAGS}}</div>
+      </header>
+      <div id="postContent" class="post__body">{{BODY}}</div>
+      <div id="postActions" class="post__actions"></div>
+    </article>
+  </main>
 
   <p id="notice" class="visually-hidden" role="status"></p>
 

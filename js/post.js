@@ -19,7 +19,7 @@ function resolveArticle() {
 }
 
 function render(article) {
-  document.title = `${article.title} | 墨迹`;
+  document.title = `${article.title} | DRGJU`;
   const description = document.querySelector('meta[name="description"]');
   if (description) description.setAttribute('content', stripHTML(article.excerpt).slice(0, 160));
 
