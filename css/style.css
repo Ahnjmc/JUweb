@@ -253,7 +253,7 @@
 .post__body li { margin-bottom: var(--space-xs); }
 .post__body img { margin-block: var(--space-lg); }
 .post__body figure { margin-block: var(--space-2xl); }
-.post__body figure img { margin-block: 0; filter: grayscale(1) contrast(1.02); }
+.post__body figure img { margin-block: 0; }
 .post__body figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
 /* 代码：等宽字体 + 独立底色 + 描边，与正文明确分层 */
 .post__body code, .post__body pre { font-family: var(--font-mono); font-size: 0.9375em; }
