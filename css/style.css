@@ -253,8 +253,11 @@
   width: 100%;
   border-collapse: collapse;
   margin-block: var(--space-lg) var(--space-xl);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
 }
+/* 表格里的英文与命令需要单独放大：全局 code 的 0.8125em 在表格中会缩到约 10px */
+.post__body th code,
+.post__body td code { font-size: 0.95em; }
 .post__body th, .post__body td {
   padding: var(--space-xs) var(--space-sm);
   text-align: left;

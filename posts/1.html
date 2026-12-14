@@ -100,21 +100,20 @@ print(message)  # 输出: Hello, Bob!</code></pre>
 
   <script type="application/json" id="post-data">{"id":1,"title":"Python 入门教程：从零开始掌握 Python 基础","excerpt":"Python 是一门简洁优雅、功能强大的编程语言，非常适合作为第一门编程语言。本文将从环境搭建讲起，带你逐步掌握变量、数据类型、流程控制、函数等核心语法，为后续深入学习打下坚实基础。","date":"2024-01-01","category":"技术","tags":["Python","入门教程","编程基础"],"cover":null,"content":"\u003cp>Python 是一门简洁优雅、功能强大的编程语言。无论你是编程新手还是想学习一门新语言的开发者，Python 都是一个非常棒的选择。\u003c/p>\n      \n      \u003ch2>1. 为什么选择 Python？\u003c/h2>\n      \u003cp>Python 以其高可读性和简洁的语法著称，它允许开发者用更少的代码行表达概念。以下是 Python 的一些主要优势：\u003c/p>\n      \u003cul>\n        \u003cli>\u003cstrong>易于学习：\u003c/strong>Python 的语法非常接近英语，使得初学者能够快速上手。\u003c/li>\n        \u003cli>\u003cstrong>丰富的库：\u003c/strong>拥有庞大的标准库和第三方库，涵盖 Web 开发、数据分析、人工智能等领域。\u003c/li>\n        \u003cli>\u003cstrong>社区活跃：\u003c/strong>庞大的社区意味着你遇到的问题很容易找到解决方案。\u003c/li>\n      \u003c/ul>\n\n      \u003ch2>2. 环境搭建\u003c/h2>\n      \u003cp>在开始编写代码之前，我们需要先安装 Python。\u003c/p>\n      \u003col>\n        \u003cli>访问 \u003cstrong>python.org\u003c/strong> 下载最新版本的 Python。\u003c/li>\n        \u003cli>运行安装程序，记得勾选 \u003cstrong>\"Add Python to PATH\"\u003c/strong>。\u003c/li>\n        \u003cli>打开终端（Terminal 或 CMD），输入 \u003ccode>python --version\u003c/code> 验证安装。\u003c/li>\n      \u003c/ol>\n\n      \u003ch2>3. Hello World\u003c/h2>\n      \u003cp>学习新语言的第一步，永远是向世界问好。在 Python 中，只需一行代码：\u003c/p>\n      \u003cpre>\u003ccode>print(\"Hello, World!\")\u003c/code>\u003c/pre>\n\n      \u003ch2>4. 变量与数据类型\u003c/h2>\n      \u003cp>Python 是动态类型语言，不需要显式声明变量类型。\u003c/p>\n      \u003cpre>\u003ccode># 数字\nage = 25\nprice = 19.99\n\n# 字符串\nname = \"Alice\"\n\n# 布尔值\nis_student = True\u003c/code>\u003c/pre>\n\n      \u003ch2>5. 流程控制\u003c/h2>\n      \u003cp>Python 使用缩进来表示代码块，而不是大括号。\u003c/p>\n      \u003cpre>\u003ccode># 条件判断\nif age >= 18:\n    print(\"成年人\")\nelse:\n    print(\"未成年人\")\n\n# 循环\nfor i in range(5):\n    print(i)\u003c/code>\u003c/pre>\n\n      \u003ch2>6. 函数\u003c/h2>\n      \u003cp>函数是组织好的、可重复使用的代码块。\u003c/p>\n      \u003cpre>\u003ccode>def greet(name):\n    return f\"Hello, {name}!\"\n\nmessage = greet(\"Bob\")\nprint(message)  # 输出: Hello, Bob!\u003c/code>\u003c/pre>\n\n      \u003ch2>结语\u003c/h2>\n      \u003cp>Python 的世界非常广阔。掌握了这些基础后，你可以尝试学习文件操作、面向对象编程，或者探索 Web 开发、数据科学等有趣的方向。保持好奇心，多敲代码！\u003c/p>"}</script>
   <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
-  <button id="playBtn" class="float-btn float-btn--play" type="button" aria-label="播放背景音乐" data-state="">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <button id="musicToggle" class="float-btn float-btn--music" type="button"
+          aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M9.5 7.5 17 12l-7.5 4.5Z"/>
     </svg>
-  </button>
-  <button id="pauseBtn" class="float-btn float-btn--pause" type="button" aria-label="暂停背景音乐" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" hidden>
       <path d="M9.5 7.5v9M14.5 7.5v9"/>
     </svg>
   </button>
   <audio id="bgMusic" src="../media/bgyy.mp3" loop preload="none"></audio>
 </div>
 
-<button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
   </svg>
 </button>

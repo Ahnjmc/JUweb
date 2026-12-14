@@ -1,19 +1,18 @@
 <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
-  <button id="playBtn" class="float-btn float-btn--play" type="button" aria-label="播放背景音乐" data-state="">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <button id="musicToggle" class="float-btn float-btn--music" type="button"
+          aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M9.5 7.5 17 12l-7.5 4.5Z"/>
     </svg>
-  </button>
-  <button id="pauseBtn" class="float-btn float-btn--pause" type="button" aria-label="暂停背景音乐" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" hidden>
       <path d="M9.5 7.5v9M14.5 7.5v9"/>
     </svg>
   </button>
   <audio id="bgMusic" src="{{BASE}}media/bgyy.mp3" loop preload="none"></audio>
 </div>
 
-<button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
   </svg>
 </button>

@@ -1,5 +1,5 @@
-/* 墨迹 · 悬浮控件（音乐 / 回到顶部）
- * 圆形是用户明确指定的例外，保留；参考站风格下用细边无填充，退到背景里 */
+/* DRGJU · 悬浮控件（音乐 / 回到顶部）
+ * 圆形是用户明确指定的例外，保留；实底 + 清晰描边，深色模式下仍可辨识 */
 
 .float-slot--music {
   position: fixed;
@@ -18,19 +18,23 @@
   width: 2.75rem;
   height: 2.75rem;
   padding: var(--space-3xs);
-  border: var(--rule-hair) solid var(--color-rule);
+  border: var(--rule-hair) solid var(--float-btn-border);
   border-radius: 50%;
-  background: transparent;
-  color: var(--color-ink-2);
+  background: var(--float-btn-bg);
+  color: var(--float-btn-ink);
   cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 
 .float-btn > svg {
-  width: 1rem;
-  height: 1rem;
+  width: 1.125rem;
+  height: 1.125rem;
   transition: transform var(--dur-short) var(--ease-out);
 }
+
+.float-icon[hidden] { display: none; }
 
 .float-btn--top {
   position: fixed;
@@ -41,7 +45,7 @@
 
 /* 八态：伪类与预览用的状态类并列 */
 .float-btn:hover,
-.float-btn.is-hover { background: var(--color-paper); border-color: var(--color-ink); color: var(--color-ink); }
+.float-btn.is-hover { background: var(--float-btn-bg-hover); border-color: var(--float-btn-border-hover); color: var(--color-ink); }
 
 .float-btn:focus-visible,
 .float-btn.is-focus { outline: 1px solid var(--color-focus); outline-offset: var(--space-2xs); }
@@ -56,17 +60,33 @@
 .float-btn.is-disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
 .float-btn[aria-busy="true"],
-.float-btn.is-loading { color: var(--color-muted); }
+.float-btn.is-loading { opacity: 0.6; }
 
 .float-btn[data-state="error"],
-.float-btn.is-error { color: var(--color-error); border-color: var(--color-error); }
-.float-slot[data-state="error"] .float-btn { color: var(--color-error); border-color: var(--color-error); }
+.float-btn.is-error,
+.float-slot[data-state="error"] .float-btn {
+  color: var(--float-btn-error);
+  border-color: var(--float-btn-error);
+}
 
+/* 播放中反色：浅色为黑底白符，深色为白底黑符，两种主题都足够醒目 */
 .float-btn[data-state="success"],
 .float-btn.is-success,
 .float-slot[data-playing="true"] .float-btn {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+.float-slot[data-playing="true"] .float-btn:hover,
+.float-slot[data-playing="true"] .float-btn.is-hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+.float-slot[data-playing="true"][data-state="error"] .float-btn {
+  background: var(--float-btn-bg);
+  border-color: var(--float-btn-error);
+  color: var(--float-btn-error);
 }
 
 @media (max-width: 40rem) {

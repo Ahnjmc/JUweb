@@ -25,18 +25,22 @@ function writeMusicState(state) {
 }
 
 export function initControls() {
-  initMusic();
-  initBackToTop();
+  // 两个控件彼此独立：任一初始化失败都不影响另一个。
+  try { initMusic(); } catch (err) { console.warn('music control init failed', err); }
+  try { initBackToTop(); } catch (err) { console.warn('back-to-top init failed', err); }
 }
 
 function initMusic() {
   const audio = document.getElementById('bgMusic');
-  const playBtn = document.getElementById('playBtn');
-  const pauseBtn = document.getElementById('pauseBtn');
+  const button = document.getElementById('musicToggle');
   const slot = document.getElementById('musicControl');
-  if (!audio || !playBtn || !pauseBtn) return;
+  if (!audio || !button) return;
 
-  // 启动期（尚未播放）把相对 src 归一化为绝对地址，
+  const playIcon = button.querySelector('.float-icon--play');
+  const pauseIcon = button.querySelector('.float-icon--pause');
+  if (!playIcon || !pauseIcon) return;
+
+  // 启动期把相对 src 归一化为绝对地址，
   // 避免软导航切页后相对路径解析到错误目录，导致暂停后再播放失败。
   if (audio.src) { try { audio.src = audio.src; } catch { /* 忽略 */ } }
 
@@ -54,11 +58,19 @@ function initMusic() {
 
   const sync = () => {
     const playing = !audio.paused;
-    playBtn.hidden = playing;
-    pauseBtn.hidden = !playing;
-    playBtn.removeAttribute('aria-busy');
-    pauseBtn.removeAttribute('aria-busy');
-    if (slot) slot.dataset.playing = String(playing);
+    const label = playing ? '暂停背景音乐' : '播放背景音乐';
+
+    // 同一个按钮切换图标，不再出现「播放 / 暂停」两枚按钮。
+    playIcon.hidden = playing;
+    pauseIcon.hidden = !playing;
+    button.setAttribute('aria-pressed', String(playing));
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
+    button.removeAttribute('aria-busy');
+    if (slot) {
+      slot.dataset.playing = String(playing);
+      if (!playing) slot.removeAttribute('data-state');
+    }
   };
 
   // 新页面加载：若上次在播放，则自动回到原位续播。
@@ -95,22 +107,22 @@ function initMusic() {
     }
   });
 
-  playBtn.addEventListener('click', async () => {
-    playBtn.setAttribute('aria-busy', 'true');
+  button.addEventListener('click', async () => {
+    if (!audio.paused) {
+      audio.pause();
+      save();
+      sync();
+      return;
+    }
+
+    button.setAttribute('aria-busy', 'true');
     try {
       await audio.play();
-      if (slot) slot.dataset.state = '';
       save();
     } catch {
       if (slot) slot.dataset.state = 'error';
       showNotice('浏览器阻止了播放，请再次点击播放。', 'error');
     }
-    sync();
-  });
-
-  pauseBtn.addEventListener('click', () => {
-    audio.pause();
-    save();
     sync();
   });
 
@@ -138,30 +150,58 @@ function initBackToTop() {
   const button = document.getElementById('backToTop');
   if (!button) return;
 
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const scroller = document.scrollingElement || document.documentElement;
   let queued = false;
+  let dismissUntilTop = false;
+
+  const y = () => window.scrollY || scroller.scrollTop || 0;
 
   const update = () => {
-    button.hidden = window.scrollY < 240;
     queued = false;
+    const current = y();
+
+    // 点击后在回到顶部前保持稳定隐藏，避免平滑滚动过程中按钮反复闪现。
+    if (dismissUntilTop) {
+      if (current <= 2) dismissUntilTop = false;
+      else { button.hidden = true; return; }
+    }
+    button.hidden = current < 240;
   };
+
   update();
 
-  window.addEventListener('scroll', () => {
+  const scheduleUpdate = () => {
     if (queued) return;
     queued = true;
     window.requestAnimationFrame(update);
-  }, { passive: true });
+  };
+
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate);
+  window.addEventListener('pageshow', scheduleUpdate);
 
   button.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    const behavior = reduceMotion() ? 'auto' : 'smooth';
+    try {
+      if (typeof scroller.scrollTo === 'function') scroller.scrollTo({ top: 0, behavior });
+      else window.scrollTo({ top: 0, behavior });
+    } catch {
+      window.scrollTo(0, 0);
+    }
+
+    dismissUntilTop = true;
     button.hidden = true;
-    // 控件消失后把焦点交回正文，避免焦点落到 body
+
+    // 控件消失后把焦点交回正文，避免焦点落到 body。
     const main = document.querySelector('main');
     if (main) {
       main.setAttribute('tabindex', '-1');
       main.focus({ preventScroll: true });
       main.removeAttribute('tabindex');
     }
+
+    // 无滚动事件的环境（例如锚点已在顶部）也要复位状态。
+    window.requestAnimationFrame(update);
   });
 }

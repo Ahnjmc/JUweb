@@ -34,6 +34,14 @@
   --color-accent-ink: oklch(100% 0 0);
   --color-focus: oklch(0% 0 0);
 
+  /* 悬浮控件：在两种主题下都保持可辨识的实底与描边 */
+  --float-btn-bg: oklch(100% 0 0 / 0.78);
+  --float-btn-bg-hover: oklch(100% 0 0);
+  --float-btn-border: oklch(0% 0 0 / 0.32);
+  --float-btn-border-hover: oklch(0% 0 0 / 0.85);
+  --float-btn-ink: oklch(0% 0 0 / 0.9);
+  --float-btn-error: oklch(52% 0.19 27);
+
   --font-display: "Instrument Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Instrument Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
@@ -60,4 +68,11 @@
   --color-accent: oklch(97% 0 0);
   --color-accent-ink: oklch(9% 0 0);
   --color-focus: oklch(97% 0 0);
+
+  --float-btn-bg: oklch(22% 0 0 / 0.94);
+  --float-btn-bg-hover: oklch(30% 0 0);
+  --float-btn-border: oklch(100% 0 0 / 0.5);
+  --float-btn-border-hover: oklch(100% 0 0 / 0.92);
+  --float-btn-ink: oklch(100% 0 0 / 0.96);
+  --float-btn-error: oklch(72% 0.16 27);
 }
