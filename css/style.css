@@ -119,12 +119,17 @@
 
 /* ===== 文章页：单栏，正文居中，代码块与表格铺满 ===== */
 .post {
+  /* 宽元素（头部 / 代码块 / 表格）以 640px 正文栏中轴为中心向两侧展开 */
+  --wide-block: min(var(--measure-wide), calc(100vw - 2 * var(--edge)));
   max-width: calc(var(--measure) + 2 * var(--edge));
   margin-inline: auto;
   padding: var(--space-xl) var(--edge) var(--section-gap);
   min-width: 0;
 }
 .post__head {
+  width: var(--wide-block);
+  max-width: none;
+  margin-inline: calc((100% - var(--wide-block)) / 2);
   padding-bottom: var(--space-lg);
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
@@ -159,8 +164,6 @@
 
 /* 正文：文字定宽居中，代码块与表格铺满中轴 */
 .post__body {
-  /* 代码块/表格突破 640px 正文栏、居中铺设；窄屏退到视口内边距以内 */
-  --wide-block: min(var(--measure-wide), calc(100vw - 2 * var(--edge)));
   margin-top: var(--space-xl);
   line-height: 1.78;
 }
