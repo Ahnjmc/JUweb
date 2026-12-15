@@ -139,9 +139,11 @@
   margin-top: var(--space-md);
   font-size: var(--text-display-s);
   font-weight: 500;
-  line-height: 1.08;
+  line-height: 1.14;
   letter-spacing: 0;
   max-width: none;
+  text-align: justify;
+  text-align-last: justify;
 }
 .post__meta {
   display: flex;
@@ -165,7 +167,8 @@
 /* 正文：文字定宽居中，代码块与表格铺满中轴 */
 .post__body {
   margin-top: var(--space-xl);
-  line-height: 1.78;
+  line-height: 1.8;
+  font-size: 1.0625rem;
 }
 .post__body h2 { margin-top: var(--space-2xl); margin-bottom: var(--space-md); font-size: var(--text-xl); line-height: 1.35; }
 .post__body h3 { margin-top: var(--space-xl); margin-bottom: var(--space-xs); font-size: var(--text-title); }
@@ -177,7 +180,7 @@
 .post__body ul, .post__body ol { padding-left: var(--space-lg); margin-bottom: var(--space-lg); }
 .post__body li { margin-bottom: var(--space-2xs); }
 .post__body figcaption { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
-.post__body code, .post__body pre { font-family: var(--font-mono); font-size: 0.8125em; }
+.post__body code, .post__body pre { font-family: var(--font-mono); font-size: 0.9em; }
 .post__body :not(pre) > code {
   padding: 0.12em 0.34em;
   background: var(--color-code-chip);
@@ -197,12 +200,42 @@
   border-top-color: var(--color-rule-strong);
   border-radius: 0;
   color: var(--color-code-ink);
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 0.8625rem;
+  line-height: 1.7;
   tab-size: 2;
   overflow-x: auto;
 }
 .post__body pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
+/* 代码块外层容器：承接宽轴定位，给右上角复制按钮留出定位上下文 */
+.post__body .code-block {
+  position: relative;
+  width: var(--wide-block);
+  max-width: none;
+  margin-block: var(--space-l) var(--space-xl);
+  margin-inline: calc((100% - var(--wide-block)) / 2);
+}
+.post__body .code-block pre { width: 100%; margin: 0; padding-right: 5.5rem; }
+.code-copy {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  min-width: 3.75rem;
+  padding: 4px 10px;
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-muted);
+  background: var(--color-code-bg);
+  border: var(--rule-hair) solid var(--color-code-rule);
+  border-top-color: var(--color-rule-strong);
+  border-radius: 0;
+  cursor: pointer;
+  transition: color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), background var(--dur-short) var(--ease-out);
+}
+.code-copy:hover { color: var(--color-ink); border-color: var(--color-rule-strong); background: var(--color-code-chip); }
+.code-copy.is-copied, .code-copy.is-error { color: var(--color-ink); border-color: var(--color-rule-strong); }
 .post__body blockquote {
   margin-inline: 0;
   padding-left: 20px;
@@ -240,8 +273,52 @@
 .post__body td { color: var(--color-ink-2); }
 .post__body hr { margin-block: var(--space-xl); border-color: var(--color-rule); }
 
+/* ===== 文章目录：宽屏固定在正文栏外的左侧留白，窄屏隐藏 ===== */
+.post-toc {
+  display: none;
+  position: fixed;
+  top: var(--space-2xl);
+  left: max(var(--edge), calc(50vw - var(--measure-wide) / 2 - 11rem));
+  width: 9.5rem;
+  max-height: calc(100vh - 2 * var(--space-2xl));
+  overflow-y: auto;
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  z-index: var(--z-base);
+  scrollbar-width: thin;
+}
+.post-toc::before {
+  content: "目录";
+  display: block;
+  margin-bottom: var(--space-sm);
+  padding-bottom: var(--space-xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule-strong);
+  color: var(--color-ink);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.post-toc a {
+  display: block;
+  padding: 4px 0 4px 10px;
+  border-left: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-muted);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+.post-toc a:hover { color: var(--color-ink); border-left-color: var(--color-rule-strong); }
+.post-toc a.is-active { color: var(--color-ink); border-left: 2px solid var(--color-rule-strong); }
+.post-toc a.post-toc__sub { padding-left: 20px; }
+/* 只有视口足够宽、正文栏外有留白时才显示固定目录 */
+@media (min-width: 87.5rem) { .post-toc { display: block; } }
+
 /* ===== 响应式 ===== */
 @media (max-width: 48rem) {
+  /* 窄屏标题自然折行，避免两端对齐把短末行字距拉散 */
+  .post__title { text-align: left; text-align-last: left; }
   .post__body th, .post__body td { padding: var(--space-xs) var(--space-sm); }
 }
 @media (max-width: 40rem) {

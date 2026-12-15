@@ -43,6 +43,105 @@ function render(article) {
   host.append(back);
 }
 
+/** 渐进增强：给每个代码块包一层容器并注入复制按钮（button 不在消毒白名单内）。 */
+function enhanceCodeBlocks() {
+  const body = document.getElementById('postContent');
+  if (!body) return;
+  body.querySelectorAll('pre').forEach((pre) => {
+    if (pre.parentElement?.classList.contains('code-block')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'code-block';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy';
+    btn.setAttribute('aria-label', '复制代码');
+    btn.textContent = '复制';
+    btn.addEventListener('click', async () => {
+      const text = pre.innerText || pre.textContent || '';
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          if (!ok) throw new Error('copy failed');
+        }
+        btn.textContent = '已复制';
+        btn.classList.add('is-copied');
+      } catch {
+        btn.textContent = '复制失败';
+        btn.classList.add('is-error');
+      }
+      window.setTimeout(() => {
+        btn.textContent = '复制';
+        btn.classList.remove('is-copied', 'is-error');
+      }, 1800);
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+/** 从正文 h2/h3 生成固定目录，点击平滑滚动，滚动时高亮当前章节。 */
+function buildTOC() {
+  const body = document.getElementById('postContent');
+  const toc = document.getElementById('postToc');
+  if (!body || !toc) return;
+  const headings = [...body.querySelectorAll('h2, h3')];
+  if (!headings.length) {
+    toc.hidden = true;
+    return;
+  }
+  const links = [];
+  headings.forEach((h, i) => {
+    if (!h.id) h.id = `section-${i + 1}`;
+    const a = document.createElement('a');
+    a.href = `#${h.id}`;
+    a.textContent = h.textContent.trim();
+    if (h.tagName === 'H3') a.classList.add('post-toc__sub');
+    toc.appendChild(a);
+    links.push({ a, h });
+  });
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  links.forEach(({ a, h }) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      h.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      history.replaceState(null, '', `#${h.id}`);
+    });
+  });
+
+  let ticking = false;
+  const update = () => {
+    const line = 200;
+    let active = links[0];
+    for (const item of links) {
+      if (item.h.getBoundingClientRect().top <= line) active = item;
+      else break;
+    }
+    links.forEach(({ a }) => a.classList.remove('is-active'));
+    active?.a.classList.add('is-active');
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  update();
+}
+
 initTheme();
 initControls();
 initRouter();
@@ -53,3 +152,5 @@ if (article) {
 } else {
   showNotice('文章数据未能读取，正文仍以静态内容显示。', 'error');
 }
+enhanceCodeBlocks();
+buildTOC();
