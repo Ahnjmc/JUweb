@@ -42,7 +42,7 @@
 
 <h2>一、先判断 Arch 适不适合你</h2>
 <p>Arch 的核心不是「难」，而是<strong>把选择权全部交还给用户</strong>：安装盘只提供最小环境，没有默认桌面、没有默认分区方案、没有预装驱动。代价是你要理解自己在做什么；收益是系统里没有你不想要的东西。</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>维度</th><th>Arch</th><th>Debian / Ubuntu</th><th>Fedora</th></tr></thead>
 <tbody>
 <tr><td>发布模型</td><td>滚动更新，无版本号升级</td><td>固定版本 + 定期大版本升级</td><td>约 6 个月一个版本</td></tr>
@@ -51,7 +51,7 @@
 <tr><td>软件来源</td><td>官方仓库 + AUR（社区 PKGBUILD）</td><td>apt 仓库 + PPA</td><td>dnf 仓库 + COPR</td></tr>
 <tr><td>维护成本</td><td>需关注 News、处理 pacnew</td><td>低</td><td>中</td></tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>适合</strong>：想搞懂 Linux 各层如何拼装、需要新内核/新驱动、愿意读文档并定期维护的人。<strong>不适合</strong>：把它当生产服务器却不打算看公告、或者希望装完两年不管的机器。滚动更新最怕的不是更新本身，而是<strong>长期不更新然后一次性跨半年</strong>。</p>
 
 <h2>二、安装前：准备与心智模型</h2>
@@ -74,14 +74,14 @@
 <p>于是安装动作可以归为四组：<strong>① 建分区并格式化</strong>（给内核一个家）、<strong>② 用 pacstrap 把包解压进目标根</strong>（装系统文件）、<strong>③ 写 fstab / locale / hostname</strong>（告诉系统怎么挂载、怎么显示）、<strong>④ 安装并配置引导器</strong>（让固件找得到内核）。少任何一组都起不来。</p>
 
 <h3>分区规划（UEFI / GPT）</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>分区</th><th>建议大小</th><th>文件系统</th><th>挂载点</th><th>说明</th></tr></thead>
 <tbody>
 <tr><td>EFI 系统分区</td><td>1 GiB</td><td>FAT32</td><td><code>/boot</code></td><td>用 systemd-boot 时内核也放这里，300 MiB 容易不够；双系统复用已有 ESP</td></tr>
 <tr><td>swap</td><td>视内存与休眠需求</td><td>swap</td><td>—</td><td>要休眠需不小于物理内存；也可用 swapfile 或 zram</td></tr>
 <tr><td>根分区</td><td>剩余空间</td><td>ext4 / btrfs</td><td><code>/</code></td><td>btrfs 可做快照回滚，代价是配置更复杂</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>三、完整安装流程（UEFI + systemd-boot）</h2>
 <p>以下命令可直接照抄，但请把 <code>/dev/nvme0n1</code> 换成<strong>你的实际磁盘</strong>。先用 <code>lsblk -f</code> 看清型号与容量，选错盘会不可逆地清空数据。</p>
@@ -207,7 +207,7 @@ sudo systemctl enable gdm
 <p>NVIDIA 用户还要注意：Wayland 会话需要内核参数 <code>nvidia_drm.modeset=1</code>（写进上面 <code>arch.conf</code> 的 <code>options</code> 行），且闭源驱动与内核版本严格绑定，更新内核时务必确认 <code>nvidia</code> 与 <code>linux</code> 同步升级。</p>
 
 <h2>五、pacman：日常维护的核心纪律</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>命令</th><th>作用</th><th>要点</th></tr></thead>
 <tbody>
 <tr><td><code>pacman -Syu</code></td><td>同步数据库并全量升级</td><td>唯一推荐的升级方式；<strong>永远不要单独 <code>-Sy</code> 后装包</strong></td></tr>
@@ -220,7 +220,7 @@ sudo systemctl enable gdm
 <tr><td><code>paccache -r</code></td><td>清理包缓存（保留最近版本）</td><td>来自 <code>pacman-contrib</code>；<code>-rk2</code> 保留最近 2 版以便降级</td></tr>
 <tr><td><code>pacman -U 包路径</code></td><td>从本地缓存安装指定版本</td><td>回滚主力手段</td></tr>
 </tbody>
-</table>
+</table></div>
 <blockquote><strong>部分升级是 Arch 最常见的自毁方式。</strong>执行 <code>pacman -Sy</code> 刷新数据库后只装一个包，会让新包依赖的新版库没被一起升级，系统进入半新半旧的混合状态。永远用 <code>-Syu</code> 一次完成，AUR helper 也别配成 <code>-Sy</code> 开头。</blockquote>
 
 <h3>AUR：便利与风险同源</h3>
@@ -245,7 +245,7 @@ makepkg -si
 </ol>
 
 <h2>七、排障对照表</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>根因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>开机固件里没有 Arch 启动项</td><td><code>bootctl install</code> 未写入 NVRAM，或 ESP 挂错位置</td><td>用安装盘 chroot 后重跑 <code>bootctl install</code>；确认 ESP 挂载到 <code>/boot</code></td></tr>
@@ -259,7 +259,7 @@ makepkg -si
 <tr><td>根分区被占满</td><td>包缓存与 journal 累积</td><td><code>paccache -r</code>、<code>journalctl --vacuum-size=200M</code>、<code>pacman -Qdt</code> 清孤儿包</td></tr>
 <tr><td>双系统 Windows 消失</td><td>ESP 被重建或 os-prober 未开启</td><td>GRUB 里开 <code>GRUB_DISABLE_OS_PROBER=false</code> 再 <code>grub-mkconfig</code>；ESP 被格式化则需修复 Windows 引导</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>八、操作前检查清单</h2>
 <ul>

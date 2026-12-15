@@ -51,14 +51,14 @@
 <blockquote>推论：在 CI 里，只要缓存目录命中，<code>uv sync</code> 常常比「恢复一个打包好的 venv」还快。所以现代做法是缓存 uv 的 cache 目录，而不是缓存虚拟环境本身。</blockquote>
 
 <h2>二、三个工作模型，别混用</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>模型</th><th>入口</th><th>适用</th><th>产物</th></tr></thead>
 <tbody>
 <tr><td>项目</td><td><code>uv init</code> / <code>uv add</code></td><td>正式项目、多人协作、要部署</td><td><code>pyproject.toml</code> + <code>uv.lock</code> + <code>.venv</code></td></tr>
 <tr><td>脚本</td><td><code>uv run script.py</code></td><td>单文件小工具、一次性分析脚本</td><td>PEP 723 内联元数据，环境自动托管</td></tr>
 <tr><td>工具</td><td><code>uvx</code> / <code>uv tool</code></td><td>命令行程序（ruff、black、httpie）</td><td>独立隔离环境 + 可执行入口</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>三、项目模式：从零到可复现</h2>
 <pre><code>uv init myapp --python 3.12
@@ -99,7 +99,7 @@ uv run pytest -q
 # 生产：只装运行依赖，不装任何开发组
 uv sync --frozen --no-dev --no-install-project
 </code></pre>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>参数</th><th>语义</th><th>用在哪</th></tr></thead>
 <tbody>
 <tr><td><code>--frozen</code></td><td>严格按 <code>uv.lock</code> 安装，不解析、不改写锁文件</td><td>CI / 生产必备，保证与本地一致</td></tr>
@@ -108,7 +108,7 @@ uv sync --frozen --no-dev --no-install-project
 <tr><td><code>--no-install-project</code></td><td>只装依赖，不把项目本身装进环境</td><td>多阶段构建、只复制 site-packages 时</td></tr>
 <tr><td><code>--active</code></td><td>装进当前已激活的 VIRTUAL_ENV</td><td>对接既有 IDE / 系统环境</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h3>配置与密钥分离</h3>
 <p>环境差异放在<strong>环境变量</strong>而不是代码分支里（12-Factor）。uv 支持 <code>--env-file</code>，且变量会传给被启动的进程：</p>
@@ -163,7 +163,7 @@ core = { workspace = true }
 <p>工作区共享同一份 <code>uv.lock</code>，一次解析所有成员，避免各子包锁到不同版本。私有索引用 <code>[[tool.uv.index]]</code> 或 <code>UV_INDEX_URL</code> 配置，<code>UV_NO_INDEX=1</code> 可强制完全离线（内网气隙环境常用）。</p>
 
 <h2>八、从旧工具迁移</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>原来</th><th>uv 等价</th><th>注意</th></tr></thead>
 <tbody>
 <tr><td><code>python -m venv .venv</code></td><td><code>uv venv</code></td><td>uv 会自动挑 <code>.python-version</code> 指定的解释器</td></tr>
@@ -173,7 +173,7 @@ core = { workspace = true }
 <tr><td><code>pyenv install 3.12</code></td><td><code>uv python install 3.12</code></td><td>uv 管的是自己下载的解释器，不接管系统 Python</td></tr>
 <tr><td><code>pipx run ruff</code></td><td><code>uvx ruff</code></td><td>概念一一对应，速度更快</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>九、CI 与生产镜像</h2>
 <pre><code># GitHub Actions 片段
@@ -201,7 +201,7 @@ CMD ["python", "-m", "myapp"]
 <p>要点：构建阶段先只 COPY 两个清单文件再 <code>uv sync</code>，能最大化利用 Docker 层缓存；运行镜像里<strong>不需要 uv 本身</strong>，只带 <code>.venv</code>，体积更小、攻击面更小。</p>
 
 <h2>十、排障表</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td><code>uv sync</code> 在 CI 报锁文件过期</td><td>pyproject.toml 改了但没重跑 <code>uv lock</code></td><td>本地 <code>uv lock</code> 并提交新的 <code>uv.lock</code>；CI 用 <code>--frozen</code> 显式暴露问题</td></tr>
@@ -212,7 +212,7 @@ CMD ["python", "-m", "myapp"]
 <tr><td>改了源码但 <code>uv run</code> 用的还是旧代码</td><td>项目被以非 editable 方式安装</td><td><code>uv add --editable .</code> 或检查 build-system 配置</td></tr>
 <tr><td>依赖解析与 pip 结果不同</td><td>uv 用统一解析、严格遵循 requires-python</td><td>用 <code>uv tree</code> 定位；必要时 <code>uv pip install</code> 过渡</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>十一、命令速查</h2>
 <pre><code>uv python install 3.12 / uv python list / uv python pin 3.12

@@ -179,7 +179,7 @@ rocminfo | grep -i "Marketing Name"</code></pre>
 <p>NVIDIA 是三家里最复杂的，核心是<strong>分支要选对</strong>。</p>
 <h4>第一步：查架构，定驱动</h4>
 <pre><code>lspci -d ::03xx | grep -i nvidia</code></pre>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>显卡</th><th>架构代号</th><th>应装驱动</th></tr></thead>
 <tbody>
 <tr><td>RTX 50 系列、RTX PRO Blackwell</td><td>GBXXX</td><td>只能用 <code>nvidia-open</code></td></tr>
@@ -187,7 +187,7 @@ rocminfo | grep -i "Marketing Name"</code></pre>
 <tr><td>GTX 16 / 10 系列、Titan V</td><td>NV160 及更早</td><td><code>nvidia-580xx-dkms</code>（AUR，专有模块，需手动维护）</td></tr>
 <tr><td>GTX 9 / 7 / 6 / 5 系列</td><td>GKXXX 及更早</td><td><code>nvidia-470xx-dkms</code> / <code>nvidia-390xx-dkms</code>（AUR，遗留支持）</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>关键认知：<strong>从驱动分支 615 起，NVIDIA 官方仓库只提供开源内核模块</strong>。Blackwell 及更新架构只支持开源模块；Turing 及更新架构推荐用开源模块（NVIDIA 官方推荐）；Volta / Pascal / Maxwell 只能用专有模块，且仅由 580 分支继续支持。</p>
 <h4>第二步：安装</h4>
 <p><strong>Ubuntu 26.04</strong>——最简单，用 <code>ubuntu-drivers</code>。该版本已把 NVIDIA CUDA 作为官方源的一部分原生集成：</p>
@@ -272,13 +272,13 @@ glxinfo -B | grep "OpenGL renderer"
 vulkaninfo --summary
 uname -r                      # DKMS 编译依赖内核版本，记下来</code></pre>
 <h4>驱动分支与 CUDA 的对应约束</h4>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>CUDA 版本</th><th>最低驱动</th><th>备注</th></tr></thead>
 <tbody>
 <tr><td>CUDA 13.x</td><td>580 或更新</td><td>CUDA 13 移除了 Turing 以下的架构（sm_75 以下）</td></tr>
 <tr><td>CUDA 12.x</td><td>525 或更新</td><td>PyTorch 2.14 是最后一批带 CUDA 12.6 的预编译 wheel</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>PyTorch 用户注意：2.15 起停止提供 CUDA 12.6 的预编译 wheel。老卡（Pascal，GTX 10xx）需要 CUDA 12.6 对应的 wheel，即 PyTorch ≤ 2.14。</p>
 
 <h2>四、CUDA 开发环境（仅 NVIDIA）</h2>
@@ -532,7 +532,7 @@ ip addr show scope global | grep inet
 curl -s https://ifconfig.me &amp;&amp; echo</code></pre>
 
 <h2>十、常见故障速查</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td><code>nvidia-smi</code> 报 command not found</td><td>驱动没装或模块没加载</td><td><code>sudo modprobe nvidia &amp;&amp; dkms autoinstall</code></td></tr>
@@ -546,9 +546,9 @@ curl -s https://ifconfig.me &amp;&amp; echo</code></pre>
 <tr><td><code>g++: command not found</code></td><td>只装了 gcc</td><td>装 <code>g++</code> / <code>gcc-c++</code></td></tr>
 <tr><td>pip 报 externally-managed-environment</td><td>PEP 668 保护</td><td>用 venv 或 pipx，不要用 <code>--break-system-packages</code></td></tr>
 </tbody>
-</table>
+</table></div>
 <p>常见的 <code>-dev</code> 包对照：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>库</th><th>Debian / Ubuntu</th><th>Fedora</th><th>Arch</th></tr></thead>
 <tbody>
 <tr><td>pcre</td><td><code>libpcre3-dev</code></td><td><code>pcre2-devel</code></td><td><code>pcre2</code></td></tr>
@@ -558,7 +558,7 @@ curl -s https://ifconfig.me &amp;&amp; echo</code></pre>
 <tr><td>sqlite</td><td><code>libsqlite3-dev</code></td><td><code>sqlite-devel</code></td><td><code>sqlite</code></td></tr>
 <tr><td>图形</td><td><code>libgl1-mesa-dev</code></td><td><code>mesa-libGL-devel</code></td><td><code>mesa</code></td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>附：版本事实</h2>
 <ul>

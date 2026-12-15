@@ -85,7 +85,7 @@ traceroute example.com     # Linux（默认 UDP，可加 -I 用 ICMP、-T 用 TC
 pathping example.com       # Windows：先追路径，再对每跳统计丢包
 mtr -rwzc 100 example.com  # Linux：持续采样，最适合抓间歇性丢包
 </code></pre>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>怎么读</th></tr></thead>
 <tbody>
 <tr><td>中间几跳全是 <code>* * *</code></td><td>该路由器不回 ICMP 超时报文。<strong>只要后面又能出现跳数，就不是故障</strong></td></tr>
@@ -93,7 +93,7 @@ mtr -rwzc 100 example.com  # Linux：持续采样，最适合抓间歇性丢包
 <tr><td>延迟在某一跳突然增大且不回落</td><td>该链路是瓶颈（后续每跳都会带着这个增量）</td></tr>
 <tr><td>单跳偶发丢包，后续跳正常</td><td>多为该路由器对 ICMP 限速，不代表真实转发丢包</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>这几条能避开 90% 的误判：<strong>只看趋势，不看单跳</strong>。Windows 的 <code>pathping</code> 会对每跳发多包统计，比 <code>tracert</code> 更适合判断「哪一跳真的在丢包」。</p>
 
 <h2>四、第 ④ 层：DNS 解析链</h2>
@@ -129,7 +129,7 @@ curl -v -o /dev/null -s -w "dns=%{time_namelookup} tcp=%{time_connect} tls=%{tim
 <p><code>curl -w</code> 这一行是「网站很慢」时最有价值的一条命令：它把总耗时拆成 <strong>DNS / TCP 握手 / TLS 握手 / 首字节 / 总时间</strong>。若 <code>dns</code> 占大头就是解析问题，<code>time_connect</code> 大是网络或链路，<code>time_appconnect</code> 大是 TLS/证书/服务端，<code>time_starttransfer</code> 大则是应用处理慢。<strong>不用抓包就能把「网慢」和「服务慢」分开。</strong></p>
 
 <h2>六、判断自己处在什么网络环境</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>要判断的事</th><th>方法</th></tr></thead>
 <tbody>
 <tr><td>延迟 / 抖动 / 丢包</td><td><code>ping -n 50</code> 看最小/最大/平均与丢包率；抖动 = 最大与平均之差，比单纯平均值更能反映体验</td></tr>
@@ -140,10 +140,10 @@ curl -v -o /dev/null -s -w "dns=%{time_namelookup} tcp=%{time_connect} tls=%{tim
 <tr><td>链路瓶颈在哪</td><td><code>pathping</code> / <code>mtr</code> 看延迟突增且持续不回落的那一跳</td></tr>
 <tr><td>MTU 是否被压低</td><td><code>ping -f -l 1472</code> 逐步下调；VPN/PPPoE 常见 1400 以下</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>七、症状 → 命令速查</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>症状</th><th>先跑什么</th><th>最可能的原因</th></tr></thead>
 <tbody>
 <tr><td>完全上不了网</td><td><code>ipconfig /all</code> → <code>ping 网关</code> → <code>ping 223.5.5.5</code></td><td>DHCP 失败 / 网关不通 / 出口断</td></tr>
@@ -154,10 +154,10 @@ curl -v -o /dev/null -s -w "dns=%{time_namelookup} tcp=%{time_connect} tls=%{tim
 <tr><td>时通时断</td><td><code>pathping</code> / <code>mtr -rwzc 100</code></td><td>间歇丢包、链路拥塞、无线干扰</td></tr>
 <tr><td>远程服务连不上</td><td><code>Test-NetConnection -Port</code> → <code>ss -tulpn</code></td><td>防火墙 / 服务未监听 / 安全组</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>八、跨平台命令对照</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>目的</th><th>Windows</th><th>Linux</th><th>macOS</th></tr></thead>
 <tbody>
 <tr><td>地址配置</td><td><code>ipconfig /all</code></td><td><code>ip addr</code></td><td><code>ifconfig</code> / <code>ipconfig getifaddr en0</code></td></tr>
@@ -168,7 +168,7 @@ curl -v -o /dev/null -s -w "dns=%{time_namelookup} tcp=%{time_connect} tls=%{tim
 <tr><td>连接与端口</td><td><code>netstat -ano</code></td><td><code>ss -tulpn</code></td><td><code>lsof -i</code> / <code>netstat</code></td></tr>
 <tr><td>清 DNS 缓存</td><td><code>ipconfig /flushdns</code></td><td><code>resolvectl flush-caches</code></td><td><code>dscacheutil -flushcache</code></td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>九、边界与习惯</h2>
 <ul>

@@ -43,7 +43,7 @@
 <h2>一、三大系全景</h2>
 
 <h3>1.1 一张表看清差异</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>维度</th><th>Debian 系</th><th>RHEL 系</th><th>Arch 系</th></tr></thead>
 <tbody>
 <tr><td>包后缀</td><td><code>.deb</code></td><td><code>.rpm</code></td><td><code>.pkg.tar.zst</code>（旧版 <code>.pkg.tar.xz</code>）</td></tr>
@@ -56,7 +56,7 @@
 <tr><td>包名风格</td><td>全小写连字符，版本不入名</td><td><code>name-version-release.arch</code></td><td><code>name-version-release-arch.pkg.tar.zst</code></td></tr>
 <tr><td>典型发行版</td><td>Debian、Ubuntu、Mint、Deepin、Kali、Pop!_OS</td><td>RHEL、CentOS Stream、Fedora、Rocky、AlmaLinux、Oracle Linux</td><td>Arch、Manjaro、EndeavourOS、CachyOS、Garuda</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>最容易踩的认知偏差是：<strong>把包管理器和包格式当成一回事</strong>。Debian 系实际上有两层——<code>dpkg</code> 只管解包与记账，<code>apt</code> 才管下载、依赖求解与仓库检索；RHEL 系同理，<code>rpm</code> 是底层，<code>dnf</code> 是上层。Arch 系没有这个分层，<code>pacman</code> 一个工具从下载到解包到记账全包，所以它的命令语义反而最好记。</p>
 
 <h3>1.2 为什么是这三家</h3>
@@ -70,14 +70,14 @@
 
 <h3>1.3 包文件内部结构与体积差异</h3>
 <p>三种包在磁盘上的容器结构完全不同，这决定了它们能被哪些工具读取，也间接解释了体积差距：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>格式</th><th>容器结构</th><th>内部组成</th><th>底层解包方式</th></tr></thead>
 <tbody>
 <tr><td><code>.deb</code></td><td><strong>ar 归档</strong></td><td><code>debian-binary</code> + <code>control.tar.xz</code>（元数据与脚本）+ <code>data.tar.xz</code>（文件树）</td><td><code>dpkg-deb -x</code></td></tr>
 <tr><td><code>.rpm</code></td><td><strong>lead + 签名头 + header + payload</strong></td><td>签名段 + 元数据头 + cpio 压缩包（gz 或 xz）</td><td><code>rpm2cpio</code> + <code>cpio</code></td></tr>
 <tr><td><code>.pkg.tar.zst</code></td><td><strong>tar + zstd</strong></td><td><code>.PKGINFO</code> + <code>.INSTALL</code>（安装脚本）+ <code>.BUILDINFO</code> + <code>.MTREE</code>（校验树）+ payload</td><td><code>bsdtar -x</code></td></tr>
 </tbody>
-</table>
+</table></div>
 <p>压缩率排序基本是 <strong>zstd &gt; xz &gt; gzip</strong>：Arch 的 <code>.pkg.tar.zst</code> 压缩率通常优于 Debian 的 <code>.deb</code>（xz），而 RPM 的 cpio.gz 段最弱。这是 Arch 软件包普遍比同版本 Debian 包小 10%–20% 的结构性原因，不是打包水平差异。</p>
 <p>顺带一个实用结论：<strong>知道格式就能不安装直接看内容</strong>。</p>
 <pre><code># Debian：解出文件树，不注册到系统
@@ -94,14 +94,14 @@ bsdtar -xf x.pkg.tar.zst</code></pre>
 
 <h3>1.4 包名规范差异</h3>
 <p>三大系的包名里编码的信息量不同，这会影响脚本解析与批量处理：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>体系</th><th>命名示例</th><th>版本在何处</th><th>脚本处理要点</th></tr></thead>
 <tbody>
 <tr><td>Debian</td><td><code>nginx_1.24.0-1~deb12u1_amd64.deb</code></td><td>文件名内，<code>包名_版本_架构</code> 用下划线分隔</td><td><code>dpkg-deb -f</code> 取字段，别用正则切文件名</td></tr>
 <tr><td>RHEL</td><td><code>nginx-1.24.0-1.el9.x86_64.rpm</code></td><td>文件名内，<code>name-version-release.arch</code> 用连字符分隔</td><td>用 <code>rpm -qp --qf</code> 取，不要用 <code>cut -d-</code></td></tr>
 <tr><td>Arch</td><td><code>nginx-1.24.0-3-x86_64.pkg.tar.zst</code></td><td>文件名内，<code>pkgver-pkgrel</code></td><td>同上，用 pacman 查询而非解析文件名</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>二、Debian 系：apt 在上，dpkg 在下</h2>
 
@@ -114,7 +114,7 @@ bsdtar -xf x.pkg.tar.zst</code></pre>
 <p>所以「装不上」的故障要分清在哪一层：下载失败、依赖解不出来是 <code>apt</code> 的问题；解包报错、脚本执行失败、<code>dpkg</code> 数据库锁死是 <code>dpkg</code> 的问题。搞混这一层，排障方向就完全错了。</p>
 
 <h3>2.2 apt 系命令分工</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>命令</th><th>定位</th><th>典型用途</th></tr></thead>
 <tbody>
 <tr><td><code>apt</code></td><td>面向人类的交互前端</td><td>日常安装，带进度条与彩色输出；<strong>不保证脚本接口稳定</strong></td></tr>
@@ -125,7 +125,7 @@ bsdtar -xf x.pkg.tar.zst</code></pre>
 <tr><td><code>dpkg</code></td><td>底层数据库与文件操作</td><td><code>dpkg -l</code>、<code>-L</code>、<code>-S</code>、<code>--get-selections</code></td></tr>
 <tr><td><code>aptitude</code></td><td>带交互式依赖求解器</td><td>能给出"保留/删除"方案选择，交互终端里比 apt 好用</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>选型规则很朴素：<strong>人手用 <code>apt</code>，脚本用 <code>apt-get</code></strong>。<code>apt</code> 会输出 "WARNING: apt does not have a stable CLI interface"，这句警告就是它自己说的。</p>
 
 <h3>2.3 软件源：两种格式与优先级</h3>
@@ -159,7 +159,7 @@ Pin-Priority: 500</code></pre>
 <p>输出里每行前面的数字就是优先级。<strong>数字大于 1000</strong> 意味着即便本地版本更高也会被降级，这是钉版本时会用到的机制。</p>
 
 <h3>2.4 依赖模型字段</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>字段</th><th>含义</th><th>缺失时的行为</th></tr></thead>
 <tbody>
 <tr><td><code>Depends</code></td><td>硬依赖，必须满足</td><td>不满足则无法配置该包</td></tr>
@@ -171,7 +171,7 @@ Pin-Priority: 500</code></pre>
 <tr><td><code>Replaces</code></td><td>可覆盖</td><td>允许与同文件旧包共存安装</td></tr>
 <tr><td><code>Provides</code></td><td>虚拟提供</td><td>让一个包满足多个包的依赖</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>在无桌面服务器上装包通常加 <code>--no-install-recommends</code>，能省掉大量不需要的 GUI 依赖；这是 Debian 系独有的现实问题，RHEL 与 Arch 默认没有这类"推荐但你用不上"的依赖膨胀。</p>
 
 <h3>2.5 装本地 deb：唯一正确的姿势</h3>
@@ -220,7 +220,7 @@ sudo apt-mark unhold nginx
 sudo apt install nginx=1.22.1-9</code></pre>
 
 <h3>2.8 Debian 系排障对照</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>根因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>"Unable to locate package file.deb"</td><td>本地包没带 <code>./</code></td><td>改成 <code>apt install ./file.deb</code></td></tr>
@@ -231,7 +231,7 @@ sudo apt install nginx=1.22.1-9</code></pre>
 <tr><td>下载 404 / 哈希校验失败</td><td>源索引过期或镜像不同步</td><td><code>sudo apt update</code> 后重试；换镜像源</td></tr>
 <tr><td>想回退到旧版本</td><td>仓库只有新版</td><td>加 pin 或用 <code>apt install pkg=版本</code>，前提是仓库里还有旧版</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>三、RHEL 系：dnf 在上，rpm 在下</h2>
 
@@ -252,17 +252,17 @@ enabled=1
 gpgcheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-9</code></pre>
 <p>关键开关有两个，含义不同别混：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>开关</th><th>作用</th><th>关闭的后果</th></tr></thead>
 <tbody>
 <tr><td><code>gpgcheck</code></td><td>校验<strong>每个包</strong>的签名</td><td>装入未签名或签名损坏的包，等于放弃完整性校验</td></tr>
 <tr><td><code>repo_gpgcheck</code></td><td>校验<strong>仓库元数据</strong>的签名</td><td>索引可被篡改，风险更大，RHEL 默认开启</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>RHEL 系独有的是 <strong>module streams</strong>：一个模块可以同时提供多个大版本（如 <code>nodejs:18</code> 与 <code>nodejs:20</code>），用 <code>dnf module list</code> 查看、<code>dnf module enable nodejs:20</code> 切换流、<code>dnf module reset</code> 复位。RHEL 8 上装 <code>nodejs</code> 装到 18 还是 20，往往就是模块流没选对，而不是仓库里没有新版。</p>
 
 <h3>3.3 依赖模型字段</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>字段</th><th>含义</th><th>缺失时的行为</th></tr></thead>
 <tbody>
 <tr><td><code>Requires</code></td><td>硬依赖</td><td>不满足则无法安装</td></tr>
@@ -274,7 +274,7 @@ gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-9</code></pre>
 <tr><td><code>Obsoletes</code></td><td>取代</td><td>声明新包替代旧包，dnf 安装时会移除旧包</td></tr>
 <tr><td><code>Provides</code></td><td>虚拟提供</td><td>一个包满足多个依赖名</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>RHEL 系比 Debian 系多出的 <code>Enhances</code> 与 <code>Obsoletes</code> 都不是装饰：前者让同一个功能可以由多个包叠加提供，后者支撑"装新包自动淘汰旧包"的平滑升级。</p>
 
 <h3>3.4 装本地 rpm</h3>
@@ -351,7 +351,7 @@ sudo zypper lr                           # 列出仓库
 sudo zypper patch --dry-run               # 预演补丁更新</code></pre>
 
 <h3>3.9 RHEL 系排障对照</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>根因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>装本地 rpm 报依赖缺失</td><td>用了 <code>rpm -ivh</code></td><td>改用 <code>dnf install ./file.rpm</code></td></tr>
@@ -362,13 +362,13 @@ sudo zypper patch --dry-run               # 预演补丁更新</code></pre>
 <tr><td>同一命令在 RHEL8 和 RHEL9 行为不同</td><td>dnf4 与 dnf5 差异</td><td>先 <code>dnf --version</code> 确认主版本</td></tr>
 <tr><td>想回滚一次安装</td><td>—</td><td><code>dnf history undo last</code></td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>四、Arch 系：pacman 一个工具打通</h2>
 
 <h3>4.1 没有分层，这是优势</h3>
 <p>Arch 系没有 <code>dpkg</code> 与 <code>apt</code> 的分层，也没有 <code>rpm</code> 与 <code>dnf</code> 的分层。<code>pacman</code> 同时负责下载、校验、依赖求解、解包、记账与脚本执行。带来的直接结果是<strong>命令语义非常规整</strong>：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>操作</th><th>参数</th><th>记忆法</th></tr></thead>
 <tbody>
 <tr><td>从仓库同步</td><td><code>-S</code></td><td>Sync</td></tr>
@@ -377,7 +377,7 @@ sudo zypper patch --dry-run               # 预演补丁更新</code></pre>
 <tr><td>查询已安装</td><td><code>-Q</code></td><td>Query</td></tr>
 <tr><td>查仓库信息</td><td><code>-Si</code> / <code>-Ss</code></td><td>Query + i（info）/ s（search）</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>记住五个字母就能覆盖九成场景：<strong><code>-S</code> 同步装、<code>-U</code> 本地装、<code>-R</code> 删、<code>-Q</code> 查、<code>-Qq</code> 静默列出全部</strong>。</p>
 
 <h3>4.2 /etc/pacman.conf</h3>
@@ -410,7 +410,7 @@ usr/...      实际文件树</code></pre>
 <p>用 <code>bsdtar -xOf x.pkg.tar.zst .PKGINFO</code> 可以不安装就看到完整依赖声明——这是理解 Arch 包依赖最直接的方式。</p>
 
 <h3>4.4 依赖模型</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>字段</th><th>含义</th><th>说明</th></tr></thead>
 <tbody>
 <tr><td><code>depends</code></td><td>硬依赖</td><td>必须满足</td></tr>
@@ -419,7 +419,7 @@ usr/...      实际文件树</code></pre>
 <tr><td><code>replaces</code></td><td>取代</td><td>覆盖旧包</td></tr>
 <tr><td><code>provides</code></td><td>虚拟提供</td><td>满足多个依赖名</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>Arch 的元数据模型比 Debian 与 RHEL 都简单，因为滚动更新不需要处理多版本共存。但代价是 <strong><code>provides</code> 的表达力有限</strong>：一个包要同时满足 <code>libfoo.so</code> 与 <code>foo</code> 两种依赖名时，只能声明一个正式的 <code>provides</code>，另一个靠 <code>provides=(foo=1)</code> 这类带版本的形式近似满足，遇到版本约束就会失配。</p>
 
 <h3>4.5 装本地包、降级与跳过依赖</h3>
@@ -470,7 +470,7 @@ makepkg -f --noconfirm         # 强制重建、不询问</code></pre>
 <p>必须说清的风险：<strong><code>PKGBUILD</code> 是任意 shell 脚本</strong>，<code>make install</code> 阶段以 root 身份运行。装 AUR 包等于以 root 权限执行陌生人的脚本。AUR 的审核机制是社区投票 + 人工抽查，不是安全审计。可控的做法是<strong>下载后先读 <code>PKGBUILD</code></strong>，至少确认 <code>source</code> 的 URL 与哈希、<code>package()</code> 阶段没有可疑的下载执行逻辑。</p>
 
 <h3>4.8 Arch 系排障对照</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>根因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>"target not found" 装不上</td><td>仓库未同步或包名不存在</td><td><code>sudo pacman -Sy</code> 后重试；注意不要用 <code>pacman -Sy pkg</code> 造成部分升级</td></tr>
@@ -481,7 +481,7 @@ makepkg -f --noconfirm         # 强制重建、不询问</code></pre>
 <tr><td>磁盘被旧包撑满</td><td>缓存与孤儿包堆积</td><td><code>pacman -Rns $(pacman -Qdt)</code> + 清理 <code>/var/cache/pacman/pkg/</code></td></tr>
 <tr><td>滚动升级后某个库行为变了</td><td>ABI 破坏性变更</td><td>Arch 不保证 ABI 稳定，回退该库包或等上游修复</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>五、Linux 的原生可执行文件</h2>
 
@@ -499,7 +499,7 @@ makepkg -f --noconfirm         # 强制重建、不询问</code></pre>
 </ul>
 
 <h3>5.2 常见后缀速查</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>后缀</th><th>类型</th><th>说明</th></tr></thead>
 <tbody>
 <tr><td><em>（无后缀）</em></td><td>ELF 可执行文件</td><td>Linux 的主力格式，魔数 <code>7F 45 4C 46</code></td></tr>
@@ -519,10 +519,10 @@ makepkg -f --noconfirm         # 强制重建、不询问</code></pre>
 <tr><td><code>.dll</code> / <code>.exe</code></td><td>Windows 格式</td><td>Linux 上仅在 Wine 中出现，或为交叉编译产物</td></tr>
 <tr><td><code>.dylib</code></td><td>macOS 动态库</td><td>—</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h3>5.3 跨平台格式对照与识别</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>格式</th><th>平台</th><th>典型后缀</th><th>识别方式</th></tr></thead>
 <tbody>
 <tr><td>ELF</td><td>Linux、BSD、Solaris、Haiku</td><td>无后缀 / <code>.elf</code></td><td><code>file</code> 报 "ELF 64-bit LSB"</td></tr>
@@ -532,7 +532,7 @@ makepkg -f --noconfirm         # 强制重建、不询问</code></pre>
 <tr><td>MS-DOS</td><td>DOS</td><td><code>.com</code> <code>.exe</code></td><td><code>MZ</code> 魔数</td></tr>
 <tr><td>WebAssembly</td><td>浏览器</td><td><code>.wasm</code></td><td><code>\0asm</code> 魔数</td></tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>别靠后缀猜，用这三个命令</strong>：</p>
 <pre><code>file ./unknown_file          # 一行给出格式、架构、是否 stripped
 readelf -h ./unknown_file    # 看 ELF 头部细节
@@ -542,7 +542,7 @@ ldd ./unknown_file           # 看动态链接了哪些 .so，以及有没有缺
        interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, not stripped</code></pre>
 
 <h2>六、决策表：你手上的文件该敲哪条命令</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>文件格式</th><th>命令</th></tr></thead>
 <tbody>
 <tr><td><code>.deb</code> 包</td><td><code>sudo apt install ./x.deb</code></td></tr>
@@ -552,11 +552,11 @@ ldd ./unknown_file           # 看动态链接了哪些 .so，以及有没有缺
 <tr><td>无后缀 ELF 可执行</td><td><code>chmod +x x &amp;&amp; ./x</code></td></tr>
 <tr><td>不确定是什么</td><td><code>file ./x</code>，再按上表选命令</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>七、其他发行版速览</h2>
 <p>这些不属于三大系，但经常被问到。关键信息压缩在一张表里：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>发行版</th><th>后缀</th><th>包管理器</th><th>本地安装命令</th></tr></thead>
 <tbody>
 <tr><td>Alpine Linux</td><td><code>.apk</code></td><td><code>apk</code></td><td><code>apk add --allow-untrusted ./x.apk</code></td></tr>
@@ -571,7 +571,7 @@ ldd ./unknown_file           # 看动态链接了哪些 .so，以及有没有缺
 <tr><td>FreeBSD（<strong>非 Linux</strong>）</td><td><code>.pkg</code></td><td>pkg</td><td><code>sudo pkg install ./x.pkg</code></td></tr>
 <tr><td>Android（<strong>非 Linux 发行版</strong>）</td><td><code>.apk</code></td><td>—</td><td><code>adb install app.apk</code></td></tr>
 </tbody>
-</table>
+</table></div>
 <p>两个容易混的点：<strong>Alpine 的 <code>.apk</code> 与 Android 的 <code>.apk</code> 是两回事</strong>；<strong>FreeBSD 的 <code>.pkg</code> 不是 Linux 包</strong>，别在 Linux 上试。</p>
 
 <h2>八、跨发行版通用格式</h2>

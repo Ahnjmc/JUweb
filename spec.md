@@ -34,7 +34,7 @@
 
 - 独立 `title`、`description`、canonical、OG、`article:published_time`。
 - 报头、返回目录链接、大标题、分类与日期、标签、静态消毒后的正文。
-- 标题区与正文同轴居中（标题 `clamp(2rem, 3.2vw + .75rem, 3.25rem)` / 500、底部发丝线）；正文收进**居中的 40rem 阅读栏**（约 37 个汉字/行），代码块与表格铺满这条中轴。
+- 标题区与正文同轴居中（标题 `clamp(2rem, 3.2vw + .75rem, 3.25rem)` / 500、底部发丝线）；正文收进**居中的 40rem 阅读栏**（约 37 个汉字/行），代码块与表格以这条中轴为中心扩展到 `--measure-wide`（1040px）；每个 `<table>` 由 `sanitizeHTMLString` 包裹 `<div class="table-scroll">` 提供横向滚动，首列固定 8rem。
 - 内嵌 `<script type="application/json" id="post-data">` 供 `post.js` 二次渲染（正文已静态存在，脚本失败也不影响阅读）。
 - 保留 `#postTitle`、`#postCategory`、`#postDate`、`#postTags`、`#postContent`、`#postActions`、`#post-data`、`#notice`、`#year`。
 

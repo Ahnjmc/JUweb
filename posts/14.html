@@ -44,7 +44,7 @@
 <p>域环境里最贵的错误是“装完才发现地址或域名不合适”。AD 的域名、域控的 IP、DHCP 的作用域一旦有终端加入，改动成本会指数上升。所以先填表，再动手。</p>
 
 <h3>本案例的角色与地址</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>角色</th><th>主机名</th><th>IPv4</th><th>说明</th></tr></thead>
 <tbody>
 <tr><td>域控 + DNS + DHCP</td><td><code>srv01</code></td><td><code>192.168.10.10</code></td><td>首选 DNS 指向自己，网关 <code>192.168.10.1</code></td></tr>
@@ -52,7 +52,7 @@
 <tr><td>域</td><td>—</td><td>—</td><td><code>ad.example.com</code>（NetBIOS：<code>EXAMPLE</code>）</td></tr>
 <tr><td>DHCP 作用域</td><td>—</td><td><code>192.168.10.0/24</code></td><td>地址池 <code>.100–.200</code>，网关 <code>.1</code></td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h3>装系统后、加角色前的四件事</h3>
 <ul>
@@ -68,7 +68,7 @@
 
 <h3>两条路：向导与命令行</h3>
 <p>同一份配置有两种入口，改的是同一个对象。命令行的价值是可复制、可审计、能写进脚本；图形向导的价值是看得见每一步在改什么。<strong>先走一种，再用另一种核对</strong>，是确认“配置真的生效了”最便宜的验证方式。</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>任务</th><th>图形入口</th><th>本文命令</th></tr></thead>
 <tbody>
 <tr><td>安装角色</td><td>服务器管理器 → 管理 → 添加角色和功能</td><td><code>Install-WindowsFeature</code></td></tr>
@@ -77,7 +77,7 @@
 <tr><td>建 DHCP 作用域</td><td>工具 → DHCP → IPv4 → 新建作用域</td><td><code>Add-DhcpServerv4Scope</code></td></tr>
 <tr><td>建共享</td><td>文件和存储服务 → 共享 → 任务 → 新建共享</td><td><code>New-SmbShare</code></td></tr>
 </tbody>
-</table>
+</table></div>
 <p>一个前提：<strong>所有管理工具都在「服务器管理器 → 工具」菜单下</strong>，角色装完并重启后才会出现。列表里找不到对应项，通常不是权限问题，而是角色没装成功。</p>
 
 <h2>一、AD 域服务：安装并提升为域控</h2>
@@ -96,7 +96,7 @@ Install-ADDSForest `
   -SafeModeAdministratorPassword (Read-Host -AsSecureString "DSRM 密码") `
   -Force:$true</code></pre>
 <p>四个参数值得逐条说明：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>参数</th><th>作用</th><th>踩坑点</th></tr></thead>
 <tbody>
 <tr><td><code>-DomainName</code></td><td>林的根域名，同时是 DNS 区域名</td><td>提升后<strong>无法直接改名</strong>，只能重建域或加域控迁移</td></tr>
@@ -104,7 +104,7 @@ Install-ADDSForest `
 <tr><td><code>-InstallDns:$true</code></td><td>一并安装 DNS 并创建 AD 集成区域</td><td>跳过它会导致后续加域全部失败，几乎无法补救</td></tr>
 <tr><td><code>-SafeModeAdministratorPassword</code></td><td>目录服务还原模式（DSRM）密码</td><td>这是域控崩溃后唯一的本地入口，<strong>必须另外存档</strong></td></tr>
 </tbody>
-</table>
+</table></div>
 <p>执行过程会要求重启。重启后原来的本地管理员账户不再可用，登录要用 <code>EXAMPLE\Administrator</code>；本地账户体系被域账户取代，<strong>DSRM 密码是唯一还留在本机的后门</strong>。这就是它必须异地留存的原因。</p>
 
 <h4>图形化路径：提升为域控</h4>
@@ -135,7 +135,7 @@ dcdiag /test:dns /v</code></pre>
 <p>批量场景用 unattend 或 <code>Offline Domain Join</code>（<code>djoin /provision</code> 生成 blob，离线导入），不必逐台手点。</p>
 
 <h4>加域失败的常见原因</h4>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>报错/现象</th><th>根因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>“找不到网络路径”或“域不存在”</td><td>客户端 DNS 指向路由器而不是域控</td><td>把客户端 DNS 改成 <code>192.168.10.10</code>，<code>ipconfig /flushdns</code> 后重试</td></tr>
@@ -143,7 +143,7 @@ dcdiag /test:dns /v</code></pre>
 <tr><td>“已存在同名计算机账户”</td><td>重装系统后残留旧账户，SID 冲突</td><td>AD 用户和计算机里删除旧对象，或用 <code>Reset-ComputerMachinePassword</code></td></tr>
 <tr><td>加域成功后登录极慢</td><td>客户端把 DNS 指向了公网，SRV 记录查不到</td><td>域内客户端的 DNS <strong>只能</strong>是域控</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>二、DNS：让域“找得到”</h2>
 <p>AD 的每一次登录、组策略应用、加域操作，本质都是一次 DNS 查询——查 <code>_ldap._tcp.dc._msdcs.ad.example.com</code> 这类 SRV 记录。DNS 配错，域看起来就像坏的。</p>
@@ -157,14 +157,14 @@ dcdiag /test:dns /v</code></pre>
 <p>这些区域是 <strong>AD 集成</strong>的：记录存在目录数据库里，随域控复制，并支持安全动态更新。不要手工改建普通主要区域，那会切断复制与动态注册。</p>
 
 <h3>2. 客户端指向规则</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>机器类型</th><th>首选 DNS</th><th>备选 DNS</th></tr></thead>
 <tbody>
 <tr><td>域控自己</td><td><code>127.0.0.1</code> 或本机 IP</td><td>留空</td></tr>
 <tr><td>已加域的成员服务器 / 终端</td><td>域控 IP</td><td>第二台域控 IP（<strong>不能</strong>填公网 DNS）</td></tr>
 <tr><td>未加域的设备（打印机、NAS）</td><td>域控 IP</td><td>路由器</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>备选 DNS 填公网是极常见的错误：主 DNS 超时时客户端会去问公网，公网不知道你的内网 SRV，于是登录随机失败、组策略时好时坏，且难以复现。</p>
 
 <h3>3. 配转发器，让内网也能上外网</h3>
@@ -207,7 +207,7 @@ Add-DnsServerResourceRecordCName -Name "files" -HostNameAlias "fs01.ad.example.c
 <p>图形界面最容易漏的是清理的<strong>后半步</strong>：勾上「清除过时记录」只是允许清理，还要在服务器图标上右键 → 「清除过时资源记录」手动跑一次，否则要等一个完整周期才见到效果。</p>
 
 <h4>DNS 排障对照</h4>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>定位命令</th><th>结论</th></tr></thead>
 <tbody>
 <tr><td>加域失败但能 ping 通域控</td><td><code>Resolve-DnsName _ldap._tcp.dc._msdcs.ad.example.com -Type SRV</code></td><td>无应答即 SRV 记录缺失，检查 <code>Netlogon</code> 服务是否运行</td></tr>
@@ -215,7 +215,7 @@ Add-DnsServerResourceRecordCName -Name "files" -HostNameAlias "fs01.ad.example.c
 <tr><td>改了记录但客户端仍拿到旧 IP</td><td><code>ipconfig /displaydns</code></td><td>客户端缓存，<code>ipconfig /flushdns</code>；另查记录 TTL</td></tr>
 <tr><td>动态记录不出现</td><td>网卡 IPv4 → 高级 → DNS 勾选“在 DNS 中注册此连接地址”</td><td>未勾选则只注册主机名不注册 IP；也可 <code>ipconfig /registerdns</code> 手动触发</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>三、DHCP：让终端自动落进域</h2>
 <p>DHCP 的价值不只是发 IP，而是<strong>把 DNS 服务器和域名一起发下去</strong>。选项 006 一旦填错，终端拿到地址却找不到域，表现为“能上网、不能登录域”。</p>
@@ -242,14 +242,14 @@ Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 `
   -Router 192.168.10.1 `
   -DnsServer 192.168.10.10 `
   -DnsDomain "ad.example.com"</code></pre>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>选项</th><th>含义</th><th>错误写法与后果</th></tr></thead>
 <tbody>
 <tr><td>003 路由器</td><td>默认网关</td><td>填成域控 IP，终端能访问内网却出不了公网</td></tr>
 <tr><td>006 DNS 服务器</td><td>终端解析用的 DNS</td><td>填成 <code>8.8.8.8</code>，终端找不到 SRV，无法加域</td></tr>
 <tr><td>015 DNS 域名</td><td>终端 DNS 后缀</td><td>不填则短名解析失败，<code>ping fs01</code> 不通而 <code>ping fs01.ad.example.com</code> 通</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h4>图形化路径：DHCP 控制台</h4>
 <pre><code>添加角色和功能 → 勾选「DHCP 服务器」→ 安装
@@ -274,7 +274,7 @@ Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 `
 <p>DHCP 请求是二层广播，路由器默认不放行。多个网段时要在三层交换机或路由器上配 <code>ip helper-address 192.168.10.10</code>（或 DHCP Relay），并且每个网段建独立作用域。<strong>域控与 DHCP 同机只适合单网段小规模</strong>；终端多了以后 DHCP 的日志与租约库会和 AD 争同一块磁盘 I/O，建议拆开。</p>
 
 <h4>DHCP 排障对照</h4>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>根因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>终端拿到 <code>169.254.x.x</code></td><td>没有收到 DHCP 应答（APIPA 自分配）</td><td>查服务是否启动、作用域是否 <code>Active</code>、交换机是否放行 UDP 67/68</td></tr>
@@ -282,7 +282,7 @@ Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 `
 <tr><td>控制台黄叹号，日志 1054</td><td>未在 AD 中授权</td><td><code>Add-DhcpServerInDC</code> 后重启服务</td></tr>
 <tr><td>拿到地址但不能上网</td><td>选项 003 缺失或错误</td><td><code>ipconfig /all</code> 看默认网关是否为空</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>四、文件服务器：权限而不是共享</h2>
 <p>“建个共享文件夹”和“做一个文件服务器”差别全在权限模型。共享权限与 NTFS 权限<strong>同时生效时取交集（更严的那个）</strong>，这一条决定了 90% 的“拒绝访问”投诉。</p>
@@ -321,13 +321,13 @@ icacls "D:\Share\Finance" /inheritance:r `
   -FolderEnumerationMode AccessBased</code></pre>
 <p><code>AccessBased</code> 就是 ABE（基于访问的枚举）：用户看不到自己无权访问的子文件夹。它不改变权限，只改变可见性——对“人事文件夹为什么大家都能看见”这类质疑，它是最直接的答案。<strong>但 ABE 不能替代 NTFS 授权</strong>，它只是界面层的过滤，直接输路径仍由 NTFS 决定。</p>
 <p>两套权限怎么分工，业界有两种做法，选一种并写进规范即可：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>做法</th><th>共享权限</th><th>NTFS 权限</th><th>适用</th></tr></thead>
 <tbody>
 <tr><td>宽松共享 + 严 NTFS（推荐）</td><td><code>Everyone</code> 完全控制</td><td>业务组精确授权</td><td>权限集中在一处，排障时只看 ACL</td></tr>
 <tr><td>双严</td><td>与 NTFS 对齐</td><td>与共享对齐</td><td>需满足等保审计“两处都受限”的要求，但改动要同步两处</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h3>5. 卷影副本与配额</h3>
 <pre><code># 为 D 盘开启卷影副本（误删可自助恢复“以前的版本”）
@@ -357,7 +357,7 @@ New-FsrmQuota -Path "D:\Share\Finance" -Size 50GB -SoftLimit</code></pre>
 <p>「禁用继承」弹出两个选项时要看清：<strong>「转换」保留现有条目</strong>（推荐，先转换再逐条删），<strong>「删除」会一次性清空全部继承项</strong>，连 SYSTEM 和管理员的权限也一起消失，之后连自己都进不去。</p>
 
 <h4>共享访问排障对照</h4>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>根因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>“拒绝访问”，但 NTFS 里明明有权限</td><td>共享权限与 NTFS 取交集，共享侧没给</td><td>看共享权限页；命令行 <code>Get-SmbShareAccess -Name Finance</code></td></tr>
@@ -366,10 +366,10 @@ New-FsrmQuota -Path "D:\Share\Finance" -Size 50GB -SoftLimit</code></pre>
 <tr><td>网络路径找不到</td><td>445 被防火墙或安全软件拦，或 SMB1 已被禁用而老设备只支持 SMB1</td><td>放行“文件和打印机共享”；老设备应升级而非开启 SMB1</td></tr>
 <tr><td>访问很慢，复制大文件掉速</td><td>SMB 签名/加密开销，或网卡协商到百兆</td><td>核对网卡速率与双工；SMB 加密按需开启而非全网强制</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>五、验收：六项检查过完再交付</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>检查项</th><th>命令/位置</th><th>通过标准</th></tr></thead>
 <tbody>
 <tr><td>域健康</td><td><code>dcdiag /test:dns</code></td><td>无 failed test</td></tr>
@@ -379,7 +379,7 @@ New-FsrmQuota -Path "D:\Share\Finance" -Size 50GB -SoftLimit</code></pre>
 <tr><td>组策略下发</td><td><code>gpresult /r</code>（客户端）</td><td>能看到域策略并成功应用</td></tr>
 <tr><td>备份可用</td><td><code>wbadmin start systemstatebackup -backupTarget:E:</code></td><td>系统状态备份成功，且做过一次还原演练</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>最后一项最容易被跳过。<strong>AD 的灾难恢复只有两条路：还有第二台域控，或者有可用的系统状态备份</strong>。单域控环境里，一份没验证过能否还原的备份，等于没有备份。至少每季度做一次还原演练，把 DSRM 密码和备份介质位置写进交接文档。</p>
 
 <h2>结语</h2>

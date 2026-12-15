@@ -41,14 +41,14 @@
 
 <h2>一、先厘清三层：终端、Shell、控制台</h2>
 <p>三者被混为一谈，是绝大多数困惑的来源：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>层</th><th>职责</th><th>典型实现</th></tr></thead>
 <tbody>
 <tr><td>终端模拟器</td><td>画窗口、渲染字符与颜色、处理键盘鼠标、管标签页</td><td>Windows Terminal、Alacritty、WezTerm、iTerm2</td></tr>
 <tr><td>Shell</td><td>解析命令、展开变量、管作业与历史</td><td>PowerShell 7、bash、zsh、fish、cmd</td></tr>
 <tr><td>控制台宿主</td><td>提供字符 I/O 管道，把 Shell 的输出交给终端</td><td>ConPTY（现代）、conhost.exe（旧）</td></tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>关键结论</strong>：字体、配色、透明度、背景图属于<em>终端层</em>（<code>settings.json</code>）；提示符长什么样、有没有 Git 状态属于<em>Shell 层</em>（Oh My Posh + <code>$PROFILE</code>）。两者分开配置，改错了地方就会「明明配了却没变化」。</p>
 <p>Windows Terminal 通过 <strong>ConPTY</strong> 与 Shell 通信，它把传统的 Windows 控制台 API 翻译成标准 PTY 字节流，因此 ANSI 转义序列才能正常工作——这也是彩色提示符、进度条、全屏 TUI 能在 Windows 上跑起来的前提。老版 conhost 对 24 位真彩支持残缺，遇色块异常先确认自己没在跑 <code>conhost</code>。</p>
 
@@ -105,7 +105,7 @@ scoop install CascadiaCode-NF
   ]
 }
 </code></pre>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>配置</th><th>作用</th><th>取舍</th></tr></thead>
 <tbody>
 <tr><td><code>profiles.defaults</code></td><td>一次写给 PowerShell / cmd / WSL / SSH 全部 profile</td><td>优于逐个 profile 重复配置</td></tr>
@@ -115,7 +115,7 @@ scoop install CascadiaCode-NF
 <tr><td><code>actions</code></td><td>键位绑定（旧版叫 <code>keybindings</code>）</td><td>新版统一用 <code>actions</code>，旧键会被覆盖</td></tr>
 <tr><td><code>bellStyle</code></td><td>响铃方式</td><td>设为 <code>none</code> 可去掉编译完成时的烦人提示音</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h3>配色：16 色不是随便挑的</h3>
 <p>终端程序只输出<strong>语义色号</strong>（black / red / green / yellow / blue / magenta / cyan / white 及各自的 bright 版本），具体显示成什么由 <code>colorScheme</code> 决定。所以换主题只是改一张 16 色映射表，程序完全不用改。自定义写法：</p>
@@ -152,14 +152,14 @@ Set-PSReadLineOption -PredictionSource HistoryAndPlugin
 <p>第一次改 <code>$PROFILE</code> 常见报错「无法加载文件，因为在此系统上禁止运行脚本」，这是 PowerShell 执行策略，只需给<strong>当前用户</strong>放开：</p>
 <pre><code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 </code></pre>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>方案</th><th>优势</th><th>代价</th></tr></thead>
 <tbody>
 <tr><td>Oh My Posh</td><td>主题生态最大、跨 pwsh/bash/zsh、配置可读</td><td>依赖 Nerd Font；段太多会让每行启动变慢</td></tr>
 <tr><td>Starship</td><td>Rust 单二进制、极快、TOML 配置简洁</td><td>某些 Windows 特有段（如 IIS、注册表）不如 OMP 丰富</td></tr>
 <tr><td>纯手写 <code>prompt</code> 函数</td><td>零依赖、完全可控、启动最快</td><td>Git 状态、退出码、时长等要自己实现</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>提示符段不是越多越好：每多一个 <code>git</code>、<code>kubectl</code>、<code>azure</code> 段，每次回车都可能触发一次子进程。大仓库里明显卡顿，建议只保留路径、Git 状态、上条命令耗时与退出码。</p>
 
 <h2>五、Shell 层的体验增强</h2>
@@ -189,7 +189,7 @@ Invoke-Expression (& { (zoxide init powershell | Out-String) })
 </ul>
 
 <h2>七、排障对照表</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>根因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>提示符全是方块 □</td><td>字体没带 PUA 字形，或字体名写错</td><td>装 Nerd Font；<code>settings.json</code> 用完整字体家族名；重启终端</td></tr>
@@ -201,7 +201,7 @@ Invoke-Expression (& { (zoxide init powershell | Out-String) })
 <tr><td>SSH 后主题丢失</td><td>远端 Shell 未配置</td><td>远端装 OMP 或用 ASCII 主题</td></tr>
 <tr><td>配色和效果图不一致</td><td>只改了 16 色里的普通色，程序实际用 bright 色</td><td>把 8 组 normal/bright 都定义齐</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>八、把配置变成可维护的资产</h2>
 <ul>

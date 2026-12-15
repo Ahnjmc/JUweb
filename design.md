@@ -30,7 +30,7 @@
 - `.shell` / `.post` 统一为 `max-width: calc(var(--measure) + 2 * var(--edge))`、`margin-inline: auto`，`--measure: 40rem`（640px，中文约 37 字一行），`--edge: 29px`（窄屏 18px）。首页与文章页共用这一条中轴。
 - 没有右栏、没有固定栏（2026-12-15 用户要求的「极致减法」）。页面纵向结构：报头 → 首屏 → 文章清单 → 分页 → 单行页脚。
 - **文章清单 `.entry`**：纯文字三行——`日期 → 标题 → 摘要`，`padding: var(--space-l) 0`，行间发丝线。日期 `YYYY.MM.DD` 等宽、弱文色；标题 18px/500、整行可点；摘要 14px/1.6。缩略图、标签竖排、"读这一篇" 均已移除。
-- **文章正文 `.post__body`**：文字定宽 `--measure`，`pre` / `table` 铺满中轴。早期把表格与正文同栏时 7 列排障表被压成竖排，因此保留铺满处理。
+- **文章正文 `.post__body`**：文字定宽 `--measure`（640px），`pre` / `.table-scroll` 通过负 margin 以中轴为中心扩展到 `--wide-block: min(var(--measure-wide), calc(100vw - 2 * var(--edge)))`（宽屏 1040px，窄屏退到视口内边距）。早期把表格与正文同栏时多列排障表被压成竖排，因此保留宽块处理；`sanitizeHTMLString` 统一给每个 `<table>` 包 `<div class="table-scroll">`，构建期与浏览器端共用，保证 JS 覆盖后结构一致。
 
 ## 首屏与页脚
 
@@ -42,7 +42,7 @@
 
 - **单栏中轴**：文章页与首页共用 40rem 中轴，没有右栏。
 - 标题区：返回目录链接 + 大标题（`--text-display-s`，`clamp(2rem, 3.2vw + .75rem, 3.25rem)` / 500 / 1.08）+ 分类与日期 + 标签，底部发丝线。
-- **正文定宽，代码块与表格铺满**：文字与标题区收在 `--measure` 内；`pre` 与 `table` 铺满 640px 中轴。
+- **正文定宽，代码块与表格扩展**：文字与标题区收在 `--measure` 内；`pre` 与 `.table-scroll` 以中轴为中心扩展到 1040px（`--measure-wide`）。表格首列固定 8rem，避免中文行标签竖排；窄屏表格 `min-width: 560px` 由 `.table-scroll` 横向滚动，不牺牲列数。
 - **正文不含图片**：`core.js` 的 `extractCover()` 在构建期剥离题图；渲染层不再输出图片。
 - 代码块与表格用发丝线网格，表内英文/代码放大到约 13.8px，避免命令串过小。
 - 窄屏时正文自然占满容器；正文行高 1.78。

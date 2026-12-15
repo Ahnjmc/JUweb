@@ -41,7 +41,7 @@
 
 <h2>一、先写威胁模型，再选隔离手段</h2>
 <p>不可信程序的攻击面可以拆成六个维度，选沙箱时逐项对照：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>维度</th><th>典型风险</th><th>对应的隔离手段</th></tr></thead>
 <tbody>
 <tr><td>文件系统</td><td>读写家目录、篡改 SSH 密钥、加密勒索</td><td>只读根文件系统、限定挂载、临时 tmpfs</td></tr>
@@ -51,11 +51,11 @@
 <tr><td>系统调用</td><td>利用内核漏洞逃逸</td><td>seccomp profile、gVisor 用户态内核、VM 硬件隔离</td></tr>
 <tr><td>资源</td><td>CPU/内存/磁盘打满拖垮宿主</td><td>cgroup 限额、磁盘配额、超时强杀</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>注意最后两行：<strong>容器只隔离前四项的「视图」，不隔离内核本身</strong>。这正是容器与虚拟机的分水岭。</p>
 
 <h2>二、隔离层次对比：不是越重越好</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>方案</th><th>隔离边界</th><th>启动开销</th><th>适用</th></tr></thead>
 <tbody>
 <tr><td>普通进程 + ulimit</td><td>几乎无隔离</td><td>极低</td><td>只防「写崩自己」，不防恶意代码</td></tr>
@@ -66,7 +66,7 @@
 <tr><td>完整虚拟机 / 快照</td><td>硬件级隔离 + 可一键回滚</td><td>十秒级</td><td>恶意样本分析、高风险验证</td></tr>
 <tr><td>WebAssembly</td><td>默认无 I/O 能力，按显式授权给接口</td><td>毫秒级</td><td>插件、沙箱内跑单个函数</td></tr>
 </tbody>
-</table>
+</table></div>
 <blockquote>选择原则：<strong>风险来自「代码有多不可信」，不是「你有多小心」</strong>。验证自己写的小脚本用容器足够；分析来源不明的二进制，就该用一次性虚拟机 + 快照 + 隔离网段。</blockquote>
 
 <h2>三、一份可直接复制的 Docker 验证配方</h2>
@@ -90,7 +90,7 @@ docker run --rm \
   python:3.12-slim \
   timeout 30s python /input/suspicious.py
 </code></pre>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>参数</th><th>挡住了什么</th><th>漏了会怎样</th></tr></thead>
 <tbody>
 <tr><td><code>--network none</code></td><td>一切网络收发</td><td>数据外传、下载二阶段载荷</td></tr>
@@ -103,7 +103,7 @@ docker run --rm \
 <tr><td><code>timeout 30s</code></td><td>永久挂起</td><td>验证任务卡死不返回</td></tr>
 <tr><td><code>-v ...:ro</code></td><td>输入被篡改</td><td>样本被程序自己改掉，结论失真</td></tr>
 </tbody>
-</table>
+</table></div>
 <p><strong>三个最容易犯的错</strong>：把 <code>/var/run/docker.sock</code> 挂进容器（等于把宿主机 root 交出去）；用 <code>--privileged</code> 图省事（等于关掉全部隔离）；以及忘记 <code>--rm</code> 与超时，让验证容器长期驻留。</p>
 
 <h2>四、观察：不看行为就等于没验证</h2>
@@ -127,7 +127,7 @@ grep -E 'connect\(|execve\(|openat\(' trace.log | head -40
 
 <h2>五、判定标准：先写「预期」，再跑</h2>
 <p>没有基线的观察很容易自我说服。跑之前先列一张表：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>检查项</th><th>预期</th><th>异常意味着</th></tr></thead>
 <tbody>
 <tr><td>读取的文件</td><td>仅 <code>/input</code> 与运行时库</td><td>尝试读 <code>/etc</code>、家目录 → 有探测行为</td></tr>
@@ -137,7 +137,7 @@ grep -E 'connect\(|execve\(|openat\(' trace.log | head -40
 <tr><td>退出码</td><td>0</td><td>信号 9 = 超时被杀，需要单独复跑</td></tr>
 <tr><td>资源曲线</td><td>短时平稳</td><td>CPU 长期打满 → 挖矿或死循环</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>同时准备<strong>对照组</strong>：同一配方跑一个已知无害脚本，确认你的观察工具本身工作正常。只在实验组看到的现象才有意义。另外记住：<strong>一次没作恶 ≠ 安全</strong>。带时间触发、环境检测（检查是否在 VM / 是否有调试器）、或只在特定输入下激活的逻辑，都需要多轮、多环境、带变异输入地跑。</p>
 
 <h2>六、典型落地场景</h2>
@@ -158,7 +158,7 @@ grep -E 'connect\(|execve\(|openat\(' trace.log | head -40
 </ul>
 
 <h2>八、排障与检查清单</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>容器一启动就 permission denied</td><td>非 root 用户写只读文件系统</td><td>给 <code>/output</code> 与 tmpfs 可写权限，别直接去掉 <code>--read-only</code></td></tr>
@@ -167,7 +167,7 @@ grep -E 'connect\(|execve\(|openat\(' trace.log | head -40
 <tr><td>验证跑很久不结束</td><td>死循环或等待网络超时</td><td>内外双超时、pids-limit</td></tr>
 <tr><td>磁盘被写爆</td><td>只限了内存没限磁盘</td><td>tmpfs size、输出目录配额、<code>--storage-opt size=</code></td></tr>
 </tbody>
-</table>
+</table></div>
 <p>动手前的固定清单：镜像来源与 digest 已确认 · 无敏感挂载（尤其 docker.sock） · 非 root · 禁网或隔离网段 · 只读根 + 有界可写目录 · 资源与超时双限额 · 证据采集已就位 · 预期行为表已写好 · 环境可一键销毁回滚。</p>
 <p>沙箱给的不是「安全」这个结论，而是<strong>一组可复查的证据</strong>。把配方、基线和判定表一起版本化，验证才从「感觉没问题」变成工程上可复现、可审计的步骤。</p></div>
       <div id="postActions" class="post__actions"></div>

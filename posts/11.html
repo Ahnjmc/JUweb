@@ -51,7 +51,7 @@
 <p>每一步都可能断：① 不认 U 盘是固件/接口问题；② 启动菜单里没 U 盘是引导项没写对；③ 黑屏常常是引导模式和分区表不匹配；④ 卡在 LOGO 多为 boot.wim 损坏或缺存储驱动；⑤ 进桌面看不到硬盘则是驱动问题。</p>
 
 <h3>UEFI 与 Legacy 不是「新旧界面」的区别</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>维度</th><th>UEFI + GPT</th><th>Legacy BIOS + MBR</th></tr></thead>
 <tbody>
 <tr><td>引导存放</td><td>独立的 ESP 分区（FAT32），放 <code>.efi</code> 文件</td><td>磁盘首个扇区 MBR + 活动分区的 PBR</td></tr>
@@ -61,7 +61,7 @@
 <tr><td>典型年代</td><td>2012 年之后机型，Win8/10/11 预装机</td><td>老机器、部分工控与专用设备</td></tr>
 <tr><td>安装 Windows 11</td><td>必需（要求 UEFI + Secure Boot 能力 + TPM 2.0）</td><td>不满足官方要求</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>由此可以推出几条常被忽略的结论：</p>
 <ul>
   <li><strong>CSM</strong>（Compatibility Support Module）是 UEFI 固件里模拟 Legacy 的兼容层，新平台正在逐步移除。别指望「开着 CSM 就通吃」。</li>
@@ -99,7 +99,7 @@
 </ul>
 
 <h3>工具选型对照</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>工具</th><th>定位</th><th>适合谁</th></tr></thead>
 <tbody>
 <tr><td>优启通 EasyU</td><td>国产 PE 封装 + 一键写入，内置维护工具齐全，三分区兼容新旧固件</td><td>要一台工具箱、经常帮人修电脑</td></tr>
@@ -107,7 +107,7 @@
 <tr><td>微软媒体创建工具</td><td>官方纯净安装盘，只有安装功能，没有维护环境</td><td>只需要干净装一次系统</td></tr>
 <tr><td>Rufus</td><td>把单个 ISO 写成启动盘，能精细控制分区方案与文件系统</td><td>明确知道自己要 MBR 还是 GPT</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>三、用优启通制作：每个选项为什么这么选</h2>
 <ol>
@@ -126,7 +126,7 @@
 </code></pre>
 
 <h3>制作与启动阶段排障表</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>最可能的原因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>写入报错 / 进度卡住</td><td>扩容盘、U 盘坏块、被杀软拦截写裸盘</td><td>换盘；全盘校验；临时退出安全软件</td></tr>
@@ -136,11 +136,11 @@
 <tr><td>进桌面后看不到本地硬盘</td><td>Intel VMD / RST / 新平台 NVMe 驱动未内置</td><td>在 PE 里用「驱动注入」加载厂商驱动，或定制 boot.wim（第七节）</td></tr>
 <tr><td>提示缺少 <code>install.wim</code> 或文件损坏</td><td>ISO 未拷全、FAT32 4GB 限制、下载不完整</td><td>校验 SHA256；拆分 wim 或改用 Ventoy</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>四、从 U 盘启动：快捷键与两个同名项</h2>
 <p>开机画面出现时连按启动菜单键（不是进 BIOS 设置的键，两者不同）：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>品牌</th><th>启动菜单</th><th>进 BIOS 设置</th></tr></thead>
 <tbody>
 <tr><td>联想 ThinkPad / 台式</td><td>F12（部分需 Fn+F12）</td><td>F1</td></tr>
@@ -150,7 +150,7 @@
 <tr><td>宏碁 Acer</td><td>F12（可能需在 BIOS 开启 F12 Boot Menu）</td><td>F2</td></tr>
 <tr><td>微软 Surface</td><td>关机状态下按住音量减再按电源</td><td>UEFI 内调整</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>菜单里同一块 U 盘常出现<strong>两项</strong>：<code>UEFI: SanDisk...</code> 和 <code>SanDisk...</code>（无前缀）。前者走 UEFI/GPT，后者走 Legacy/MBR。<strong>装 Windows 10/11 一律选 UEFI 那项</strong>；选错会导致装完提示「无法安装到 GPT 分区」或装完起不来。若 Windows 已装好却进不去，也可能是「快速启动」跳过了 USB 枚举，可先按住 Shift 点关机再试，或直接在系统里用 <code>shutdown /r /o /t 0</code> 进高级启动选 U 盘。</p>
 
 <h2>五、装系统：命令行比图形界面更可靠</h2>
@@ -206,14 +206,14 @@ dism /Image:C:\ /Get-Drivers
 <p>会生成 <code>install.swm</code>、<code>install2.swm</code>……全部放在同一 <code>sources</code> 目录下，安装程序会自动依次读取。图形工具里对应「拆分 wim」选项。</p>
 
 <h3>什么时候该用图形工具</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>工具</th><th>适合场景</th><th>要注意</th></tr></thead>
 <tbody>
 <tr><td>WinNTSetup</td><td>在 PE 里装原版系统，可勾选引导修复、驱动注入、无人值守</td><td>确认「引导驱动器」指向 ESP 而不是 C 盘</td></tr>
 <tr><td>CGI / Ghost</td><td>用已有 <code>.gho</code>/<code>.wim</code> 镜像快速还原、批量同配置部署</td><td>异机还原要先清驱动（sysprep），否则蓝屏</td></tr>
 <tr><td>DISM 命令行</td><td>多硬盘、双系统、需要复现或脚本化</td><td>命令不可逆，执行前逐行核对盘符</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h3>装完起不来的定位顺序</h3>
 <ol>
@@ -236,7 +236,7 @@ dism /Image:C:\ /Get-Drivers
 <blockquote>误删/误格式化后的铁律：<strong>不要再往源盘写入任何东西</strong>，恢复软件也必须装/输出到另一块盘。每多写一次，被覆盖的数据就少一分。</blockquote>
 
 <h2>七、维护工具箱：做什么、关键参数、会翻车的点</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>场景</th><th>工具 / 命令</th><th>关键动作与常见坑</th></tr></thead>
 <tbody>
 <tr><td>分区 / 数据恢复</td><td>DiskGenius</td><td>可重建分区表、无损调整大小、4K 对齐检测、MBR↔GPT 转换、坏道扫描、误删恢复。<strong>转换分区表前先备份分区表</strong>；恢复文件务必输出到别的盘</td></tr>
@@ -247,7 +247,7 @@ dism /Image:C:\ /Get-Drivers
 <tr><td>硬件检测</td><td>CrystalDiskInfo、MemTest86、HD Tune</td><td>SMART 看隐患、MemTest86 测内存稳定性（建议跑满 4 轮）、HD Tune 看读写曲线与坏块</td></tr>
 <tr><td>离线清理</td><td>PE 资源管理器 / 离线杀毒盘</td><td>系统内删不掉的顽固驱动文件、被占用的恶意程序，可在 PE 下直接删除</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>八、进阶：把一次性 U 盘变成体系化能力</h2>
 <h3>Ventoy：一块盘装下所有镜像</h3>

@@ -42,25 +42,25 @@
 
 <h2>零、先理清链路：为什么装机要先架 HTTP</h2>
 <p>XCC（Lenovo 的 BMC 管理界面）自带两种远程介质方式，能力差别很大：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>方式</th><th>容量</th><th>数据路径</th><th>适用</th></tr></thead>
 <tbody>
 <tr><td>RDOC（本地驱动器重定向）</td><td>约 50MB</td><td>浏览器 → 你的电脑 → BMC → 服务器</td><td>只够放驱动、小型工具盘</td></tr>
 <tr><td>远程介质（HTTP / CIFS / NFS）</td><td>随文件大小</td><td>服务器直接去 <code>http://部署机/xxx.iso</code> 拉取</td><td>5GB 级系统 ISO</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>关键点在于第二行：<strong>ISO 是服务器自己去下载的</strong>，不经过你的浏览器。所以「部署机」必须有一个服务器能访问的 HTTP 服务，且 URL 里写的是部署机自己的局域网 IP。把 ISO 拖进 XCC 上传、或者填 <code>localhost</code>，都不会成功。</p>
 <p>这也是为什么下面的步骤顺序不能颠倒：先让 BMC 通、再让 HTTP 通，最后才去点「挂载」。</p>
 
 <h3>本案例的地址规划</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>角色</th><th>地址</th><th>说明</th></tr></thead>
 <tbody>
 <tr><td>服务器 BMC</td><td><code>https://192.168.1.111</code></td><td>机型 ThinkSystem SR650，SN J9014KXZ</td></tr>
 <tr><td>部署机（你的电脑 / 跳板机）</td><td><code>192.168.1.1/24</code></td><td>与 BMC 同网段静态 IP，用来跑 HTTP 服务</td></tr>
 <tr><td>ISO 文件名</td><td><code>win2019.iso</code></td><td>路径与大小写都要和 URL 完全一致</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>一、BMC 配置</h2>
 
@@ -127,7 +127,7 @@ python -m http.server 8000 --bind 0.0.0.0</code></pre>
 <p>于是挂载时填的 URL 也随之带端口：<code>http://192.168.1.1:8000/win2019.iso</code>。</p>
 
 <h3>两种方案怎么选</h3>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>维度</th><th>IIS</th><th>Python http.server</th></tr></thead>
 <tbody>
 <tr><td>准备成本</td><td>启用功能 + MIME + 防火墙，约 2 分钟</td><td>一行命令，约 10 秒</td></tr>
@@ -137,7 +137,7 @@ python -m http.server 8000 --bind 0.0.0.0</code></pre>
 <tr><td>安全面</td><td>可配置认证、目录权限</td><td><strong>会暴露当前目录全部文件，无认证</strong></td></tr>
 <tr><td>关闭方式</td><td>需停服务或停站点</td><td>Ctrl + C 或关窗口即结束</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>结论：<strong>装系统这种一次性任务用 Python 更省事；如果这台机器以后还要当中转站、需要长期可访问，就用 IIS</strong>。没有 <code>python</code> 命令时用 <code>py -m http.server 8000 --bind 0.0.0.0</code> 亦可（Windows 的 <code>py</code> 启动器兼容性更好）。</p>
 <p>另外提醒一点安全边界：<code>http.server</code> 没有任何认证，且会把启动目录下的文件名列表摆出来。所以<strong>只在隔离的装机网段或直连网线时使用，任务结束立刻 Ctrl + C</strong>，不要把它留在接入了办公网的机器上过夜。</p>
 
@@ -148,7 +148,7 @@ python -m http.server 8000 --bind 0.0.0.0</code></pre>
   <li>Python：<code>http://192.168.1.1:8000/win2019.iso</code></li>
 </ul>
 <p>注意要在<strong>另一台机器</strong>上验证，不要在部署机本机测——本机通不代表服务器能通，这正是 <code>--bind</code> 那个坑的成因。</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
 <tbody>
 <tr><td>404.3</td><td>MIME 类型没登记 <code>.iso</code></td><td>执行 MIME 那条 appcmd 命令</td></tr>
@@ -157,7 +157,7 @@ python -m http.server 8000 --bind 0.0.0.0</code></pre>
 <tr><td>本机能开、别的机器不能</td><td>Python 只绑定了 127.0.0.1</td><td>补 <code>--bind 0.0.0.0</code> 重启服务</td></tr>
 <tr><td>下载到一半中断</td><td>http.server 单线程，且连接不稳</td><td>换用 IIS，或改走本地网线直连</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>三、挂载虚拟介质并安装</h2>
 

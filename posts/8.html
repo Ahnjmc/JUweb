@@ -80,7 +80,7 @@ def fetch(url, timeout=3):
     ...
 </code></pre>
 <p><code>functools.wraps</code> 用 <code>update_wrapper</code> 把原函数的 <code>__module__</code>、<code>__name__</code>、<code>__qualname__</code>、<code>__doc__</code>、<code>__annotations__</code> 和 <code>__dict__</code> 拷到包装函数上，并设置 <code>__wrapped__</code> 指向原函数。它解决的不只是「名字好看」：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>不写 wraps 会坏什么</th><th>原因</th></tr></thead>
 <tbody>
 <tr><td>日志 / 文档 / help() 全显示 <code>wrapper</code></td><td>元信息被覆盖</td></tr>
@@ -89,7 +89,7 @@ def fetch(url, timeout=3):
 <tr><td>无法拿到原始函数做测试或绕过</td><td><code>fetch.__wrapped__</code> 就没了</td></tr>
 <tr><td>多个装饰器叠加时调试困难</td><td>traceback 里全是 wrapper</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>另外注意 <code>finally</code> 里的计时：即使被装饰函数抛异常也要记录耗时且<strong>不能吞掉异常</strong>。很多计时装饰器在出错时静默返回 None，是生产事故常见来源。</p>
 
 <h2>三、带参数的装饰器：为什么是三层</h2>
@@ -146,7 +146,7 @@ work.n          # 可读的计数
 <p>装饰器还能直接作用于类本身（接收类、返回类），典型如 <code>@dataclass</code>——它读 <code>__annotations__</code> 并<strong>生成</strong> <code>__init__</code>/<code>__repr__</code> 后返回同一个类对象。这与 <code>classmethod</code>/<code>staticmethod</code>/<code>property</code> 这些「返回描述符对象」的装饰器属于不同模式。</p>
 
 <h2>五、functools 里现成的装饰器</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>工具</th><th>作用</th><th>关键参数 / 陷阱</th></tr></thead>
 <tbody>
 <tr><td><code>lru_cache</code></td><td>按参数缓存结果</td><td><code>maxsize=None</code> 无界会泄漏内存；参数必须可哈希；缓存不感知可变对象内部变化</td></tr>
@@ -156,7 +156,7 @@ work.n          # 可读的计数
 <tr><td><code>contextmanager</code></td><td>把生成器变成上下文管理器</td><td>生成器里必须且只能用一次 <code>yield</code></td></tr>
 <tr><td><code>wraps</code> / <code>update_wrapper</code></td><td>保留元信息</td><td>几乎是每个自定义装饰器的必选项</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>六、生产级模式</h2>
 <h3>1. 权限校验与横切关注点</h3>
@@ -199,7 +199,7 @@ class JsonExporter: ...
 <p>用普通 <code>def wrapper</code> 返回 <code>fn(...)</code> 的协程对象，调用方拿到的是未被 await 的 coroutine，会静默不执行并触发 <code>RuntimeWarning: coroutine was never awaited</code>。若装饰器要同时兼容同步与异步函数，可用 <code>inspect.iscoroutinefunction</code> 分支，或让包装层始终返回可等待对象再判断。</p>
 
 <h2>七、常见坑对照表</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>坑</th><th>表现</th><th>正解</th></tr></thead>
 <tbody>
 <tr><td>忘写 <code>return</code></td><td>被装饰函数永远返回 None</td><td>包装层 <code>return fn(*args, **kwargs)</code></td></tr>
@@ -213,7 +213,7 @@ class JsonExporter: ...
 <tr><td>缓存可变/不可哈希参数</td><td>结果陈旧或 TypeError</td><td>改传不可变键，或别用 lru_cache</td></tr>
 <tr><td>层层包装拖慢热路径</td><td>高频小函数开销显著</td><td>减少嵌套层、用 <code>wrapt</code>、或内联关键逻辑</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>八、什么时候不该用装饰器</h2>
 <ul>

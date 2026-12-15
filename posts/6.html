@@ -41,7 +41,7 @@
 
 <h2>一、它是什么</h2>
 <p>一个<strong>纯前端</strong>的 Python 关卡式练习平台。不需要注册、不需要装 Python、不需要后端服务器判题——把项目跑起来，浏览器打开就能开始闯关。当前内容规模：</p>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>维度</th><th>现状</th></tr></thead>
 <tbody>
 <tr><td>关卡</td><td>30 关，分 6 个阶段，从变量与输出递进到函数、容器与综合题</td></tr>
@@ -50,7 +50,7 @@
 <tr><td>进度</td><td>localStorage 本地保存，刷新不丢，不上传任何数据</td></tr>
 <tr><td>后端</td><td>无。静态文件即可部署</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>此前还有一个「拖拽组装代码」模式，后来取消了：它对初学者的实际帮助有限，却让关卡数据结构和维护成本显著变复杂。删掉之后代码更干净，题目质量反而更集中。</p>
 
 <h2>二、为什么用游戏化，以及它的边界</h2>
@@ -86,7 +86,7 @@ data/levels.json（前端唯一读取的数据，带版本号）
 <p>规则必须三处完全一致，否则会出现「明明输出一样却判错」。这也是这类平台最隐蔽的 bug 来源之一。</p>
 
 <h2>四、四种答题模式各自练什么</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>模式</th><th>练的能力</th><th>判定方式</th></tr></thead>
 <tbody>
 <tr><td>run</td><td>把想法写成可执行代码</td><td>运行输出与冻结的预期输出归一化比对</td></tr>
@@ -94,11 +94,11 @@ data/levels.json（前端唯一读取的数据，带版本号）
 <tr><td>debug</td><td>定位错误、理解报错信息</td><td>修正后运行并比对输出</td></tr>
 <tr><td>match</td><td>概念与术语的对应关系</td><td>配对结果集比对</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>模式由题目数据里的 <code>questionTypes</code> 驱动，界面标签和内容区按需渲染——所以增删一种模式不需要改渲染分支的硬编码列表。</p>
 
 <h2>五、关键技术决策</h2>
-<table>
+<div class="table-scroll"><table>
 <thead><tr><th>决策</th><th>收益</th><th>付出的代价</th></tr></thead>
 <tbody>
 <tr><td>不做后端</td><td>零运维、零成本、可离线、隐私友好</td><td>进度只在本机；换设备不同步；无法防作弊</td></tr>
@@ -107,7 +107,7 @@ data/levels.json（前端唯一读取的数据，带版本号）
 <tr><td>localStorage 存进度</td><td>实现极简、刷新不丢</td><td>清缓存即丢失；无跨设备同步</td></tr>
 <tr><td>构建期冻结参考解</td><td>判定可复现、可审阅、可 diff</td><td>改题目必须重跑生成器</td></tr>
 </tbody>
-</table>
+</table></div>
 <blockquote>安全边界：平台只在浏览器里执行<strong>学习者自己写的代码</strong>，且运行在 Worker 中，不接触页面 DOM 与用户数据。它不是一个执行陌生不可信代码的服务，也不该被当成安全沙箱使用。</blockquote>
 
 <h2>六、踩过的坑</h2>

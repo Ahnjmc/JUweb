@@ -206,7 +206,7 @@ export function sanitizeHTMLString(html) {
     .replace(DANGEROUS_BLOCK, '')
     .replace(DANGEROUS_SINGLE, '');
 
-  return source.replace(/<\s*(\/?)\s*([a-zA-Z][a-zA-Z0-9-]*)([^>]*?)(\/?)>/g, (_full, closing, rawTag, rawAttrs) => {
+  const cleaned = source.replace(/<\s*(\/?)\s*([a-zA-Z][a-zA-Z0-9-]*)([^>]*?)(\/?)>/g, (_full, closing, rawTag, rawAttrs) => {
     const tag = rawTag.toLowerCase();
     if (closing) return ALLOWED_TAGS.has(tag) ? `</${tag}>` : '';
     if (!ALLOWED_TAGS.has(tag)) return '';
@@ -225,4 +225,7 @@ export function sanitizeHTMLString(html) {
     if (tag === 'a') attrs += ' rel="noopener noreferrer"';
     return `<${tag}${attrs}${VOID_TAGS.has(tag) ? ' /' : ''}>`;
   });
+
+  // 表格统一套一层可横向滚动的包裹：构建期与浏览器端共用本函数，两端结构一致。
+  return cleaned.replace(/<table\b[^>]*>[\s\S]*?<\/table>/g, (table) => `<div class="table-scroll">${table}</div>`);
 }
