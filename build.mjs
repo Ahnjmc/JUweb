@@ -36,7 +36,8 @@ function renderRow(article, base) {
 
 function pageHref(page, inPageDir) {
   if (page === 1) return inPageDir ? '../index.html' : 'index.html';
-  return `page/${page}.html`;
+  // 从 page/ 目录内部出发，目标页与当前页同级，不能再带 page/ 前缀
+  return inPageDir ? `${page}.html` : `page/${page}.html`;
 }
 
 function renderPagination(current, pages, inPageDir) {
