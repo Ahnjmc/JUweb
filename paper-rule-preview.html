@@ -48,7 +48,6 @@
   --font-outlier:"Inter","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
   --font-mono:"JetBrains Mono","Cascadia Mono","SFMono-Regular",Consolas,"Noto Sans Mono CJK SC",monospace;
 
-  --page-max:1440px;
   --edge:29px;
   --measure:40rem;
   --space-xs:8px;
@@ -83,19 +82,15 @@ body{
   -webkit-font-smoothing:antialiased;
   transition:background-color var(--t),color var(--t);
 }
-h1,h2,h3,p,dl,dd,figure,blockquote,pre{margin:0}
-h1,h2,h3{letter-spacing:0;font-weight:500}
+h1,h2,h3,p,dl,dd,blockquote,pre{margin:0}
 ul,ol{margin:0;padding:0;list-style:none}
 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--color-rule-strong)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .latin,:lang(en){letter-spacing:-.02em}
-time,.serial,.metric-value,.section-count,.num,.main-footer,.post-date{
+time,.metric-value,.section-count,.num,.main-footer{
   font-variant-numeric:tabular-nums lining-nums;
 }
-:focus-visible{
-  outline:2px solid var(--color-ink);
-  outline-offset:3px;
-}
+:focus-visible{outline:2px solid var(--color-ink);outline-offset:3px}
 #main:focus{outline:none}
 
 .skip-link{
@@ -107,98 +102,66 @@ time,.serial,.metric-value,.section-count,.num,.main-footer,.post-date{
 }
 .skip-link:focus{top:8px;text-decoration:underline}
 
-.page{max-width:var(--page-max);margin-inline:auto;padding-inline:var(--edge)}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,30%);column-gap:var(--space-xl2)}
-.main-col{min-width:0}
-.rail{
-  max-width:420px;position:sticky;top:0;height:100vh;overflow:auto;
-  align-self:start;padding-top:var(--edge);
-  font-size:13px;line-height:1.7;color:var(--color-muted);
-}
-@media (max-width:68rem){
-  .layout{grid-template-columns:minmax(0,1fr)}
-  .rail{position:static;height:auto;max-width:none;overflow:visible;margin-top:var(--space-xl2);padding-top:var(--space-xl2);border-top:1px solid var(--color-rule)}
+/* 单栏中轴：所有内容同一宽度，代码块与表格铺满 */
+.page{
+  max-width:calc(var(--measure) + 2 * var(--edge));
+  margin-inline:auto;
+  padding-inline:var(--edge);
 }
 
 /* 报头 */
-.masthead{display:flex;align-items:center;gap:var(--space-l);min-height:72px;border-bottom:1px solid var(--color-rule)}
+.masthead{display:flex;align-items:center;justify-content:space-between;min-height:72px;border-bottom:1px solid var(--color-rule)}
 .wordmark{font:600 15px/1 var(--font-outlier);letter-spacing:.08em;text-decoration:none}
-.wordmark:hover{text-decoration:underline;text-decoration-color:currentColor}
-.masthead nav{margin-left:auto}
-.nav-list{display:flex;gap:var(--space-md)}
-.nav-list a,.toc a,.theme-toggle{
-  font:500 var(--text-sm)/1.6 var(--font-outlier);
+.wordmark:hover{text-decoration-color:currentColor}
+.theme-toggle{
+  display:inline-flex;align-items:center;gap:var(--space-xs);padding:8px;
+  font:500 var(--text-sm)/1.6 var(--font-outlier);white-space:nowrap;
   text-decoration-color:var(--color-rule-strong);
-  transition:color var(--t),text-decoration-color var(--t),background-color var(--t);
+  transition:color var(--t),text-decoration-color var(--t);
 }
-.nav-list a:hover,.toc a:hover,.theme-toggle:hover{color:var(--color-ink);text-decoration-color:currentColor}
-.theme-toggle{display:inline-flex;align-items:center;gap:var(--space-xs);padding:8px;white-space:nowrap}
+.theme-toggle:hover{color:var(--color-ink);text-decoration-color:currentColor}
 .flip-mark{position:relative;display:inline-block;width:11px;height:11px;flex:none}
 .flip-mark i{position:absolute;width:5px;height:5px;background:currentColor;transition:background-color var(--t),border-color var(--t)}
 .flip-mark i:first-child{top:0;left:0}
 .flip-mark i:last-child{bottom:0;right:0;background:transparent;border:1px solid var(--color-rule-strong)}
 
-/* 首屏 */
-.hero{padding:var(--space-xl2) 0 var(--space-l);border-bottom:1px solid var(--color-rule)}
-.eyebrow{font:500 var(--text-sm)/1.6 var(--font-outlier);color:var(--color-muted)}
-.hero-title{font-size:clamp(1.75rem,2.4vw + 1rem,2.5rem);font-weight:500;line-height:1.10;margin-top:var(--space-sm)}
-.hero-desc{font-size:18px;line-height:1.70;color:var(--color-ink-2);margin-top:var(--space-sm);max-width:var(--measure)}
-.metrics{display:flex;flex-wrap:wrap;gap:var(--space-l);margin-top:var(--space-xl)}
-.metrics dt{font-size:var(--text-sm);line-height:1.6;font-weight:500;color:var(--color-muted)}
-.metric-value{font-size:20px;font-weight:500;line-height:1.2;margin-top:var(--space-xs)}
+/* 首屏：只留标题与一句话 */
+.hero{padding:var(--space-xl2) 0 0}
+.hero-title{font-size:clamp(1.75rem,2.4vw + 1rem,2.5rem);font-weight:500;line-height:1.10}
+.hero-desc{font-size:18px;line-height:1.70;color:var(--color-ink-2);margin-top:var(--space-md)}
 
-/* 文章归档 */
+/* 文章归档：纯文字行，日期 → 标题 → 摘要 */
 .archive{padding-top:var(--space-xl2)}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-sm);padding-bottom:12px;border-bottom:1px solid var(--color-rule-strong)}
 .section-kicker,.section-count{font:500 var(--text-sm)/1.6 var(--font-outlier);color:var(--color-muted)}
 .post-list > li + li{border-top:1px solid var(--color-rule)}
-.post{display:grid;grid-template-columns:7.5rem minmax(0,1fr) minmax(0,12rem);gap:var(--space-l);padding:28px 0;align-items:start}
-.post-thumb{display:flex;flex-direction:column;gap:var(--space-xs)}
-.thumb-art{display:block;width:7.5rem;height:7.5rem;border:1px solid var(--color-rule)}
-.serial{font:500 var(--text-xs)/1 var(--font-outlier);color:var(--color-muted)}
+.post{padding:var(--space-l) 0}
+.post-date{display:block;font:500 var(--text-sm)/1.6 var(--font-outlier);color:var(--color-muted);margin-bottom:var(--space-xs)}
 .post-title{font-size:18px;font-weight:500;line-height:1.45}
-.post-title a,.read-link{
-  color:var(--color-ink-2);text-decoration-color:var(--color-rule-strong);
-  transition:color var(--t),text-decoration-color var(--t);
-}
-.post-title a:hover,.read-link:hover{color:var(--color-ink);text-decoration-color:currentColor}
+.post-title a{color:var(--color-ink-2);text-decoration-color:var(--color-rule-strong);transition:color var(--t),text-decoration-color var(--t)}
+.post-title a:hover{color:var(--color-ink);text-decoration-color:currentColor}
 .post-summary{font-size:14px;line-height:1.6;color:var(--color-ink-2);margin-top:var(--space-xs)}
-.read-link{display:inline-block;margin-top:var(--space-sm);font:500 var(--text-sm)/1.6 var(--font-outlier);position:relative}
-.read-link::after{
-  content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;
-  background:currentColor;transform:scaleX(0);transform-origin:left center;
-  transition:transform var(--t);
-}
-.read-link:hover::after{transform:scaleX(1)}
-.post-meta{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.post-date{font:500 var(--text-sm)/1.6 var(--font-outlier);color:var(--color-muted)}
-.tags{display:flex;flex-direction:column;gap:var(--space-xs)}
-.tags li{font:500 var(--text-sm)/1.6 var(--font-outlier);color:var(--color-ink-2)}
-.tags li::before{content:"";display:inline-block;width:10px;height:1px;background:var(--color-rule-strong);vertical-align:middle;margin-right:8px}
 
-/* 文章示例 */
+/* 正文：文字定宽，代码块与表格铺满 */
 .article{padding-top:var(--space-xl2)}
-.measure{max-width:var(--measure);margin-inline:auto}
-.article-tags{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:var(--space-md)}
 .article-title{font-size:clamp(2rem,3.2vw + .75rem,3.25rem);font-weight:500;line-height:1.08}
 .lead{font-size:18px;line-height:1.70;color:var(--color-ink-2);margin-top:var(--space-md)}
 .para{margin-top:var(--space-md)}
 .article h2{font-size:20px;font-weight:500;line-height:1.4;margin-top:var(--space-xl)}
-.article h3{font-size:18px;font-weight:500;line-height:1.45;margin-top:var(--space-md)}
-.quote{border-left:1px solid var(--color-rule-strong);padding-left:20px;color:var(--color-ink-2);font-size:1.02em;line-height:1.7;font-style:normal;margin-top:var(--space-md)}
+.quote{border-left:1px solid var(--color-rule-strong);padding-left:20px;color:var(--color-ink-2);font-size:1.02em;line-height:1.7;margin-top:var(--space-md)}
 
 pre{
   background:var(--color-code-bg);
   border:1px solid var(--color-code-rule);
   border-top-color:var(--color-rule-strong);
-  padding:20px 24px;margin:var(--space-l) 0 var(--space-xl);
+  padding:20px 24px;margin:var(--space-l) 0;
   font:400 13.5px/1.65 var(--font-mono);color:var(--color-code-ink);
-  tab-size:2;overflow-x:auto;max-width:1280px;
+  tab-size:2;overflow-x:auto;
 }
 pre code{font:inherit}
 :not(pre) > code{background:var(--color-code-chip);padding:.12em .34em;font:400 .92em/1 var(--font-mono);color:var(--color-code-ink)}
 
-.table-scroll{overflow-x:auto;max-width:1280px;margin:var(--space-l) 0 var(--space-md)}
+.table-scroll{overflow-x:auto;margin:var(--space-l) 0 var(--space-md)}
 table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}
 th{font-weight:500;color:var(--color-ink);text-align:left;padding:10px 14px;border-bottom:1px solid var(--color-rule-strong);white-space:nowrap}
 td{color:var(--color-ink-2);padding:10px 14px;border-bottom:1px solid var(--color-rule);white-space:nowrap}
@@ -206,32 +169,7 @@ tbody tr:last-child td{border-bottom-color:var(--color-rule-strong)}
 th.num,td.num{text-align:right;font-variant-numeric:tabular-nums lining-nums}
 .scroll-hint{display:none;font:500 var(--text-sm)/1.6 var(--font-outlier);color:var(--color-muted);text-align:center;margin-bottom:var(--space-md)}
 
-/* 圆形控件 */
-.controls{padding-top:var(--space-xl2);border-top:1px solid var(--color-rule);margin-top:var(--space-xl2)}
-.control-group + .control-group{margin-top:var(--space-xl)}
-.control-group-title{font:500 var(--text-sm)/1.6 var(--font-outlier);color:var(--color-muted);margin-bottom:var(--space-md)}
-.control-grid{display:flex;flex-wrap:wrap;gap:var(--space-xl)}
-.control-cell{display:flex;flex-direction:column;align-items:center;gap:var(--space-xs);min-width:64px}
-.round-btn{
-  width:44px;height:44px;border-radius:50%;
-  border:1px solid var(--color-rule-strong);
-  background:color-mix(in srgb,var(--color-paper) 86%,transparent);
-  color:var(--color-ink-2);
-  display:inline-flex;align-items:center;justify-content:center;
-  font:500 15px/1 var(--font-outlier);cursor:pointer;
-  transition:background-color var(--t),color var(--t),border-color var(--t),transform var(--t),opacity var(--t);
-}
-.round-btn:hover,.round-btn.is-hover{background:var(--color-code-chip);color:var(--color-ink);border-color:var(--color-rule-strong)}
-.round-btn[aria-pressed="true"]{background:var(--color-ink);color:var(--color-paper);border-color:var(--color-rule-strong)}
-.round-btn:active,.round-btn.is-pressed{transform:scale(.94)}
-.round-btn.is-error{border-style:dashed;color:var(--color-ink)}
-.round-btn.is-loading{opacity:.5}
-.round-btn.is-loading .icon-spin{display:inline-block;animation:spin 1.1s linear infinite}
-.round-btn.is-loading .icon-static{display:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.state-label{font:500 var(--text-sm)/1.6 var(--font-outlier);color:var(--color-ink-2);margin-top:var(--space-xs)}
-
-/* 主栏页脚 */
+/* 页脚 */
 .main-footer{
   margin-top:96px;border-top:1px solid var(--color-rule-strong);padding-top:16px;
   display:flex;justify-content:space-between;gap:var(--space-sm);
@@ -239,17 +177,7 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums lining-nums}
   font-variant-numeric:tabular-nums lining-nums;
 }
 
-/* 右栏 */
-.rail-title{font:500 var(--text-sm)/1.6 var(--font-outlier);color:var(--color-muted);margin-bottom:var(--space-md)}
-.toc li + li{margin-top:var(--space-xs)}
-.rail-note{margin-top:var(--space-xl);font-size:13px;line-height:1.7;color:var(--color-muted)}
-
 @media (max-width:48rem){
-  .post{grid-template-columns:4.5rem minmax(0,1fr);column-gap:var(--space-sm);row-gap:var(--space-sm)}
-  .thumb-art{width:4.5rem;height:4.5rem}
-  .post-meta{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--space-sm)}
-  .tags{flex-direction:row;flex-wrap:wrap;gap:var(--space-xs)}
-  .round-btn{width:40px;height:40px}
   .table-scroll table{min-width:640px}
   .scroll-hint{display:block}
   .main-footer{flex-direction:column;gap:var(--space-xs)}
@@ -261,17 +189,10 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums lining-nums}
   .hero-title{font-size:clamp(1.5rem,6.5vw,2rem)}
   .article-title{font-size:clamp(1.75rem,8vw,2.25rem)}
   .post-title{font-size:17px}
-  .masthead{flex-wrap:wrap;gap:var(--space-sm);padding-block:var(--space-sm)}
-  .masthead nav{margin-left:auto}
-  .nav-list{gap:var(--space-sm)}
-  .metrics{gap:var(--space-md)}
-  .control-grid{gap:var(--space-md)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}
-  .round-btn.is-loading .icon-spin{display:none}
-  .round-btn.is-loading .icon-static{display:inline-block;animation:none}
 }
 </style>
 </head>
@@ -279,151 +200,60 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums lining-nums}
 <a class="skip-link" href="#main">跳到主要内容</a>
 
 <div class="page">
-  <div class="layout">
-    <div class="main-col">
+  <header class="masthead">
+    <a class="wordmark latin" href="#main" aria-label="DRGJU，跳到主要内容">DRGJU</a>
+    <button class="theme-toggle" type="button" aria-label="切换主题" aria-pressed="false">
+      <span class="flip-mark" aria-hidden="true"><i></i><i></i></span>
+      <span class="theme-label">深色</span>
+    </button>
+  </header>
 
-      <header class="masthead">
-        <a class="wordmark latin" href="#main" aria-label="DRGJU，跳到主要内容">DRGJU</a>
-        <nav aria-label="主导航">
-          <ul class="nav-list">
-            <li><a href="#archive">文章</a></li>
-            <li><a href="#article">刻度</a></li>
-            <li><a href="#controls">控件</a></li>
-          </ul>
-        </nav>
-        <button class="theme-toggle" type="button" aria-label="切换主题" aria-pressed="false">
-          <span class="flip-mark" aria-hidden="true"><i></i><i></i></span>
-          <span class="theme-label">深色</span>
-        </button>
-      </header>
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 class="hero-title" id="hero-title">把复杂的事情，写清楚。</h1>
+    <p class="hero-desc">一份关于前端工程、排版与长期写作的记录。</p>
+  </section>
 
-      <section class="hero" aria-labelledby="hero-title">
-        <p class="eyebrow">独立技术笔记 · 第 16 期</p>
-        <h1 class="hero-title" id="hero-title">把复杂的事情，写清楚。</h1>
-        <p class="hero-desc">一份关于前端工程、排版与长期写作的记录。去掉多余的装饰，让层级由字号、留白与一根发丝线承担。</p>
-        <dl class="metrics">
-          <div>
-            <dt>累计文章</dt>
-            <dd class="metric-value">128</dd>
-          </div>
-          <div>
-            <dt>连续更新</dt>
-            <dd class="metric-value">36 个月</dd>
-          </div>
-          <div>
-            <dt>最后更新</dt>
-            <dd class="metric-value"><time datetime="2026-12-14">2026.12.14</time></dd>
-          </div>
-        </dl>
-      </section>
+  <main id="main" tabindex="-1">
+    <section class="archive" aria-labelledby="archive-title">
+      <div class="section-head">
+        <h2 class="section-kicker" id="archive-title">文章归档</h2>
+        <span class="section-count">03 篇</span>
+      </div>
+      <ul class="post-list">
+        <li>
+          <article class="post" aria-labelledby="post-1">
+            <time class="post-date" datetime="2026-12-14">2026.12.14</time>
+            <h3 class="post-title" id="post-1"><a href="#article">重新理解 CSS 层叠：从选择器到 @layer</a></h3>
+            <p class="post-summary">当优先级不再是一场军备竞赛，样式表终于可以像目录一样被阅读。</p>
+          </article>
+        </li>
+        <li>
+          <article class="post" aria-labelledby="post-2">
+            <time class="post-date" datetime="2026-12-02">2026.12.02</time>
+            <h3 class="post-title" id="post-2"><a href="#article">Core Web Vitals：把性能写进设计稿</a></h3>
+            <p class="post-summary">从 LCP 到 INP，三个数字如何反向约束组件的体积与交互节奏。</p>
+          </article>
+        </li>
+        <li>
+          <article class="post" aria-labelledby="post-3">
+            <time class="post-date" datetime="2026-11-18">2026.11.18</time>
+            <h3 class="post-title" id="post-3"><a href="#article">字距、行高与 1px：一页样张的校对笔记</a></h3>
+            <p class="post-summary">中文排版里那些看不见的决定，如何在屏幕上重建印刷的可信度。</p>
+          </article>
+        </li>
+      </ul>
+    </section>
 
-      <main id="main" tabindex="-1">
+    <article class="article" id="article" aria-labelledby="article-title">
+      <h1 class="article-title" id="article-title">把界面当作一页校样：论排印精度与线权重</h1>
+      <p class="lead">当我们把浮层、阴影与渐变逐一撤掉，剩下的不是贫瘠，而是秩序。字距、行高与一根 1px 的线，足以承担层级与引导的全部职责。</p>
+      <p class="para">印刷样张从不靠彩色区分信息。它靠字号、字重、留白与线的位置建立先后次序。屏幕上的界面同样可以如此：一处边界只说明「这里到此为止」，一根发丝线只说明「这两项相关」。</p>
 
-        <section class="archive" aria-labelledby="archive-title">
-          <div class="section-head">
-            <h2 class="section-kicker" id="archive-title">文章归档</h2>
-            <span class="section-count">03 篇</span>
-          </div>
-          <ul class="post-list">
-            <li>
-              <article class="post" aria-labelledby="post-1">
-                <div class="post-thumb">
-                  <div class="thumb-art">
-                    <svg viewBox="0 0 120 120" role="img" aria-label="横线排布的印刷样张缩略图" focusable="false" style="display:block;width:100%;height:100%">
-                      <rect width="120" height="120" style="fill:var(--color-code-bg)"/>
-                      <rect x="18" y="16" width="84" height="88" style="fill:none;stroke:var(--color-rule-strong)"/>
-                      <rect x="30" y="26" width="22" height="5" style="fill:var(--color-ink)"/>
-                      <path d="M30 42h60M30 54h60M30 66h44M30 78h60M30 90h32" style="stroke:var(--color-rule);fill:none"/>
-                    </svg>
-                  </div>
-                  <span class="serial" aria-hidden="true">01</span>
-                </div>
-                <div class="post-body">
-                  <h3 class="post-title" id="post-1"><a href="#article">重新理解 CSS 层叠：从选择器到 @layer</a></h3>
-                  <p class="post-summary">当优先级不再是一场军备竞赛，样式表终于可以像目录一样被阅读。</p>
-                  <a class="read-link" href="#article">读这一篇</a>
-                </div>
-                <div class="post-meta">
-                  <time class="post-date" datetime="2026-12-14">2026.12.14</time>
-                  <ul class="tags">
-                    <li>CSS</li>
-                    <li>工程化</li>
-                  </ul>
-                </div>
-              </article>
-            </li>
-            <li>
-              <article class="post" aria-labelledby="post-2">
-                <div class="post-thumb">
-                  <div class="thumb-art">
-                    <svg viewBox="0 0 120 120" role="img" aria-label="同心方框与斜线构成的缩略图" focusable="false" style="display:block;width:100%;height:100%">
-                      <rect width="120" height="120" style="fill:var(--color-code-bg)"/>
-                      <path d="M20 20h80v80H20z M38 38h44v44H38z M56 56h8v8h-8z" style="fill:none;stroke:var(--color-rule-strong)"/>
-                      <path d="M0 100L100 0" style="stroke:var(--color-rule);fill:none"/>
-                    </svg>
-                  </div>
-                  <span class="serial" aria-hidden="true">02</span>
-                </div>
-                <div class="post-body">
-                  <h3 class="post-title" id="post-2"><a href="#article">Core Web Vitals：把性能写进设计稿</a></h3>
-                  <p class="post-summary">从 LCP 到 INP，三个数字如何反向约束组件的体积与交互节奏。</p>
-                  <a class="read-link" href="#article">读这一篇</a>
-                </div>
-                <div class="post-meta">
-                  <time class="post-date" datetime="2026-12-02">2026.12.02</time>
-                  <ul class="tags">
-                    <li>性能</li>
-                    <li>度量</li>
-                  </ul>
-                </div>
-              </article>
-            </li>
-            <li>
-              <article class="post" aria-labelledby="post-3">
-                <div class="post-thumb">
-                  <div class="thumb-art">
-                    <svg viewBox="0 0 120 120" role="img" aria-label="网格与实心方块构成的缩略图" focusable="false" style="display:block;width:100%;height:100%">
-                      <rect width="120" height="120" style="fill:var(--color-code-bg)"/>
-                      <path d="M0 40h120M0 80h120M40 0v120M80 0v120" style="stroke:var(--color-rule);fill:none"/>
-                      <rect x="40" y="40" width="40" height="40" style="fill:var(--color-ink)"/>
-                    </svg>
-                  </div>
-                  <span class="serial" aria-hidden="true">03</span>
-                </div>
-                <div class="post-body">
-                  <h3 class="post-title" id="post-3"><a href="#article">字距、行高与 1px：一页样张的校对笔记</a></h3>
-                  <p class="post-summary">中文排版里那些看不见的决定，如何在屏幕上重建印刷的可信度。</p>
-                  <a class="read-link" href="#article">读这一篇</a>
-                </div>
-                <div class="post-meta">
-                  <time class="post-date" datetime="2026-11-18">2026.11.18</time>
-                  <ul class="tags">
-                    <li>排版</li>
-                    <li>设计系统</li>
-                  </ul>
-                </div>
-              </article>
-            </li>
-          </ul>
-        </section>
+      <h2>为什么是线，而不是卡片</h2>
+      <p class="para">卡片以封闭边界划分信息，代价是每一块内容都变成孤岛。线则相反，它连接两端：既是分隔，也是承接。在窄屏上，这种差别尤其明显——线可以转行，卡片却必须整体重排。</p>
+      <p class="para">把 <code>font-variant-numeric: tabular-nums</code> 用在所有日期与数值列上，读者纵向扫视时数字才不会跳动。日期统一写作 <time datetime="2026-12-14">2026.12.14</time>，机械而稳定。</p>
 
-        <article class="article" id="article" aria-labelledby="article-title">
-          <div class="measure">
-            <ul class="tags article-tags">
-              <li>排版</li>
-              <li>设计系统</li>
-              <li>第 16 期</li>
-            </ul>
-            <h1 class="article-title" id="article-title">把界面当作一页校样：论排印精度与线权重</h1>
-            <p class="lead">当我们把浮层、阴影与渐变逐一撤掉，剩下的不是贫瘠，而是秩序。字距、行高与一根 1px 的线，足以承担层级与引导的全部职责。</p>
-            <p class="para">印刷样张从不靠彩色区分信息。它靠字号、字重、留白与线的位置建立先后次序。屏幕上的界面同样可以如此：一处边界只说明「这里到此为止」，一根发丝线只说明「这两项相关」。</p>
-
-            <h2>为什么是线，而不是卡片</h2>
-            <p class="para">卡片以封闭边界划分信息，代价是每一块内容都变成孤岛。线则相反，它连接两端：既是分隔，也是承接。在窄屏上，这种差别尤其明显——线可以转行，卡片却必须整体重排。</p>
-            <p class="para">把 <code>font-variant-numeric: tabular-nums</code> 用在所有日期与数值列上，读者纵向扫视时数字才不会跳动。日期统一写作 <time datetime="2026-12-14">2026.12.14</time>，机械而稳定。</p>
-          </div>
-
-          <pre><code>:root {
+      <pre><code>:root {
   --color-rule: oklch(0 0 0 / .14);
   --color-rule-strong: oklch(0 0 0 / .56);
 }
@@ -433,128 +263,56 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums lining-nums}
   padding-bottom: 12px;
 }</code></pre>
 
-          <div class="measure">
-            <p class="para">两种线权轮换使用：发丝线处理节奏，强线处理起点与终点。主题切换时只改变线的明度方向，权重保持一致，深浅两端的阅读密度因此相同。</p>
-          </div>
+      <p class="para">两种线权轮换使用：发丝线处理节奏，强线处理起点与终点。主题切换时只改变线的明度方向，权重保持一致，深浅两端的阅读密度因此相同。</p>
 
-          <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">检查项</th>
-                  <th scope="col">状态</th>
-                  <th class="num" scope="col">体积 kB</th>
-                  <th class="num" scope="col">请求</th>
-                  <th class="num" scope="col">FCP ms</th>
-                  <th class="num" scope="col">LCP ms</th>
-                  <th scope="col">备注</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>排印基线</td><td>通过</td>
-                  <td class="num">12.4</td><td class="num">2</td><td class="num">820</td><td class="num">1120</td>
-                  <td>首屏无闪烁</td>
-                </tr>
-                <tr>
-                  <td>主题切换</td><td>通过</td>
-                  <td class="num">3.1</td><td class="num">1</td><td class="num">760</td><td class="num">1040</td>
-                  <td>本地存储</td>
-                </tr>
-                <tr>
-                  <td>数据表</td><td>通过</td>
-                  <td class="num">8.7</td><td class="num">1</td><td class="num">790</td><td class="num">1090</td>
-                  <td>可横向滚动</td>
-                </tr>
-                <tr>
-                  <td>圆形控件</td><td>待复核</td>
-                  <td class="num">2.6</td><td class="num">1</td><td class="num">805</td><td class="num">1105</td>
-                  <td>反色对比</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="measure">
-            <p class="scroll-hint" aria-hidden="true">← 横向滚动 →</p>
-            <blockquote class="quote">排版不是装饰，而是把信息按重要次序排列的技术。</blockquote>
-            <p class="para">最后一步是克制：所有过渡控制在 160ms 以内，只动颜色、边框、透明度与 transform。当系统开启「减少动态效果」，状态仍由文字、图标与线本身瞬时可辨，不依赖动画。</p>
-          </div>
-        </article>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="数据表，可横向滚动">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">检查项</th>
+              <th scope="col">状态</th>
+              <th class="num" scope="col">体积 kB</th>
+              <th class="num" scope="col">请求</th>
+              <th class="num" scope="col">FCP ms</th>
+              <th class="num" scope="col">LCP ms</th>
+              <th scope="col">备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>排印基线</td><td>通过</td>
+              <td class="num">12.4</td><td class="num">2</td><td class="num">820</td><td class="num">1120</td>
+              <td>首屏无闪烁</td>
+            </tr>
+            <tr>
+              <td>主题切换</td><td>通过</td>
+              <td class="num">3.1</td><td class="num">1</td><td class="num">760</td><td class="num">1040</td>
+              <td>本地存储</td>
+            </tr>
+            <tr>
+              <td>数据表</td><td>通过</td>
+              <td class="num">8.7</td><td class="num">1</td><td class="num">790</td><td class="num">1090</td>
+              <td>可横向滚动</td>
+            </tr>
+            <tr>
+              <td>圆形控件</td><td>待复核</td>
+              <td class="num">2.6</td><td class="num">1</td><td class="num">805</td><td class="num">1105</td>
+              <td>反色对比</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="scroll-hint" aria-hidden="true">← 横向滚动 →</p>
 
-        <section class="controls" aria-labelledby="controls-title">
-          <div class="section-head">
-            <h2 class="section-kicker" id="controls-title">圆形控件 · 状态刻度</h2>
-            <span class="section-count">44px / 40px</span>
-          </div>
+      <blockquote class="quote">排版不是装饰，而是把信息按重要次序排列的技术。</blockquote>
+      <p class="para">最后一步是克制：所有过渡控制在 160ms 以内，只动颜色、边框、透明度与 transform。当系统开启「减少动态效果」，状态仍由文字、图标与线本身瞬时可辨，不依赖动画。</p>
+    </article>
 
-          <div class="control-group">
-            <h3 class="control-group-title">音乐</h3>
-            <div class="control-grid">
-              <div class="control-cell">
-                <button class="round-btn" type="button" data-music aria-label="播放背景音乐" aria-pressed="false"><span class="icon" aria-hidden="true">▶</span></button>
-                <span class="state-label">默认</span>
-              </div>
-              <div class="control-cell">
-                <button class="round-btn is-hover" type="button" data-music aria-label="悬停态：播放背景音乐" aria-pressed="false"><span class="icon" aria-hidden="true">▶</span></button>
-                <span class="state-label">悬停</span>
-              </div>
-              <div class="control-cell">
-                <button class="round-btn" type="button" data-music aria-label="暂停背景音乐" aria-pressed="true"><span class="icon" aria-hidden="true">❚❚</span></button>
-                <span class="state-label">播放中</span>
-              </div>
-              <div class="control-cell">
-                <button class="round-btn is-error" type="button" aria-label="错误态示例：加载失败"><span aria-hidden="true">!</span></button>
-                <span class="state-label">错误态</span>
-              </div>
-              <div class="control-cell">
-                <button class="round-btn is-loading" type="button" aria-label="加载中" aria-busy="true">
-                  <span class="icon-spin" aria-hidden="true">↻</span><span class="icon-static" aria-hidden="true">…</span>
-                </button>
-                <span class="state-label">加载态</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <h3 class="control-group-title">回到顶部</h3>
-            <div class="control-grid">
-              <div class="control-cell">
-                <button class="round-btn" type="button" data-top aria-label="回到页面顶部"><span aria-hidden="true">↑</span></button>
-                <span class="state-label">默认</span>
-              </div>
-              <div class="control-cell">
-                <button class="round-btn is-hover" type="button" data-top aria-label="回到页面顶部，悬停态"><span aria-hidden="true">↑</span></button>
-                <span class="state-label">悬停</span>
-              </div>
-              <div class="control-cell">
-                <button class="round-btn is-pressed" type="button" data-top aria-label="回到页面顶部，按下态"><span aria-hidden="true">↑</span></button>
-                <span class="state-label">按下</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-      </main>
-
-      <footer class="main-footer">
-        <span>DRGJU · 第 16 期</span>
-        <span><time datetime="2026-12-14">更新 2026.12.14</time> · © 2026</span>
-      </footer>
-
-    </div>
-
-    <aside class="rail" aria-labelledby="rail-title">
-      <nav aria-label="本页目录">
-        <h2 class="rail-title" id="rail-title">本页目录</h2>
-        <ol class="toc">
-          <li><a href="#archive">文章归档</a></li>
-          <li><a href="#article">文章示例</a></li>
-          <li><a href="#controls">圆形控件</a></li>
-        </ol>
-      </nav>
-      <p class="rail-note">这是一页独立视觉预览，仅用于稿件校对。所有内容内嵌于此文件，字体取自本地字体文件；除字体外不发起任何资源请求。点击报头右侧按钮可在浅色与深色之间切换，选择会写入本地存储。</p>
-    </aside>
-  </div>
+    <footer class="main-footer">
+      <span>DRGJU · 第 16 期</span>
+      <span><time datetime="2026-12-14">更新 2026.12.14</time> · © 2026</span>
+    </footer>
+  </main>
 </div>
 
 <script>
@@ -576,26 +334,6 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums lining-nums}
     root.setAttribute('data-theme', next);
     try { localStorage.setItem(KEY, next); } catch (e) {}
     syncTheme();
-  });
-
-  Array.prototype.forEach.call(document.querySelectorAll('[data-music]'), function (button) {
-    button.addEventListener('click', function () {
-      var wasOn = button.getAttribute('aria-pressed') === 'true';
-      button.setAttribute('aria-pressed', wasOn ? 'false' : 'true');
-      button.setAttribute('aria-label', wasOn ? '播放背景音乐' : '暂停背景音乐');
-      button.querySelector('.icon').textContent = wasOn ? '▶' : '❚❚';
-    });
-  });
-
-  Array.prototype.forEach.call(document.querySelectorAll('[data-top]'), function (button) {
-    button.addEventListener('click', function () {
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (window.scrollTo) {
-        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-      } else {
-        window.scrollTo(0, 0);
-      }
-    });
   });
 })();
 </script>
