@@ -86,9 +86,12 @@
   font-variant-numeric: tabular-nums lining-nums;
   margin-bottom: var(--space-xs);
 }
-.entry__title { font-size: 1.125rem; font-weight: 500; line-height: 1.45; }
-.entry__title a { text-decoration: none; color: var(--color-ink); transition: color var(--dur-short) var(--ease-out), text-decoration-color var(--dur-short) var(--ease-out); }
+.entry__title { font-size: 1.0625rem; font-weight: 500; line-height: 1.45; }
+.entry__title a { display: block; text-decoration: none; color: var(--color-ink); transition: color var(--dur-short) var(--ease-out), text-decoration-color var(--dur-short) var(--ease-out); }
 .entry__title a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: currentColor; text-underline-offset: 0.2em; }
+.entry__title-main { font-weight: 500; }
+.entry__title-sub { font-weight: 400; color: var(--color-muted); }
+.entry__title-sub::before { content: "："; color: var(--color-rule-strong); margin-right: 0.15em; }
 .entry__excerpt {
   margin-top: var(--space-xs);
   font-size: var(--text-md);
@@ -234,9 +237,9 @@
 .post__eyebrow-sep { color: var(--color-rule-strong); }
 .post__title {
   margin-top: var(--space-sm);
-  font-size: var(--text-display-s);
+  font-size: clamp(1.75rem, 1.8vw + 0.75rem, 2rem);
   font-weight: 500;
-  line-height: 1.14;
+  line-height: 1.2;
   letter-spacing: 0;
   max-width: none;
   text-align: left;
@@ -477,6 +480,11 @@
     transition: none;
   }
   .toc-toggle, .toc-backdrop { display: none; }
+}
+
+/* 常规宽度下主副标题各占一行；窄屏交还给自然折行 */
+@media (min-width: 48rem) {
+  .entry__title, .post__title, .post__subtitle { white-space: nowrap; }
 }
 
 /* ===== 响应式 ===== */

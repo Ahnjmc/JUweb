@@ -28,13 +28,21 @@
   transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
 }
 
+/* 四枚图标绝对叠加：同一时刻只有一枚 [hidden] 被移除，
+   opacity + scale 做 120ms 交叉淡入，避免 display:none 切换时的跳变。 */
 .float-btn > svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  transition: transform var(--dur-short) var(--ease-out);
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  opacity: 0;
+  transform: scale(0.82);
+  transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  pointer-events: none;
 }
-
-.float-icon[hidden] { display: none; }
+.float-icon[hidden] { display: block; }
+.float-btn > svg:not([hidden]) { opacity: 1; transform: scale(1); }
 
 .float-btn--top {
   position: fixed;
@@ -59,14 +67,17 @@
 .float-btn[aria-disabled="true"],
 .float-btn.is-disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-.float-btn[aria-busy="true"],
 .float-btn.is-loading { opacity: 0.6; }
+.float-btn[aria-busy="true"] { cursor: progress; }
 
+/* 错误态：无彩色 + 虚线边框 + 叉号，不依赖颜色表意。
+   S3（停止）与 S4（播放中断）都保留 data-state="error"。 */
 .float-btn[data-state="error"],
 .float-btn.is-error,
 .float-slot[data-state="error"] .float-btn {
   color: var(--float-btn-error);
   border-color: var(--float-btn-error);
+  border-style: dashed;
 }
 
 /* 播放中反色：浅色为黑底白符，深色为白底黑符，两种主题都足够醒目 */
@@ -83,9 +94,28 @@
   border-color: var(--color-ink);
   color: var(--color-paper);
 }
+
+/* 加载中与播放态同款反色底，旋转弧持续转动给出明确反馈 */
+.float-slot[data-state="loading"] .float-btn,
+.float-slot[data-state="loading"] .float-btn:hover,
+.float-slot[data-state="loading"] .float-btn.is-hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+.float-slot[data-state="loading"] .float-icon--loading {
+  animation: float-spin 900ms linear infinite;
+}
+@keyframes float-spin {
+  from { transform: rotate(0deg) scale(1); }
+  to   { transform: rotate(360deg) scale(1); }
+}
+
+/* S4 仍标记 data-playing=true，但错误样式覆盖反色，避免“看似在播” */
 .float-slot[data-playing="true"][data-state="error"] .float-btn {
   background: var(--float-btn-bg);
   border-color: var(--float-btn-error);
+  border-style: dashed;
   color: var(--float-btn-error);
 }
 
@@ -98,4 +128,6 @@
   .float-btn, .float-btn > svg { transition: none; }
   .float-btn:active, .float-btn.is-active { transform: none; }
   .float-btn--top:hover > svg, .float-btn--top.is-hover > svg { transform: none; }
+  /* 旋转改为静态缺口弧；去抖逻辑照常运行 */
+  .float-slot[data-state="loading"] .float-icon--loading { animation: none; }
 }

@@ -50,6 +50,9 @@ async function softNavigate(url, { push = true } = {}) {
     // 新 body 的主题切换按钮是全新节点，需重新绑定
     initTheme();
 
+    // 控件节点被保留，但 #notice 是全新节点；让控件重断言当前态。
+    document.dispatchEvent(new Event('juweb:navigated'));
+
     if (doc.title) document.title = doc.title;
     const canonical = doc.querySelector('link[rel="canonical"]');
     if (canonical) {

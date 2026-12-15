@@ -1,10 +1,10 @@
 {
-  "version": 21,
-  "updatedAt": "2026-12-09",
+  "version": 22,
+  "updatedAt": "2026-12-15",
   "articles": [
     {
       "id": 12,
-      "title": "Arch Linux 从零入门：安装原理、可复制流程与滚动更新的长期维护",
+      "title": "Arch Linux 入门：安装与滚动更新",
       "excerpt": "不止是复制 pacstrap。讲清 Arch 的设计取舍与 UEFI 启动链、从分区到引导器的完整命令逐行解释、首次启动后的最小可用系统、pacman 与 AUR 的维护纪律，以及 pacnew、LTS 内核兜底、快照回滚与排障表。",
       "date": "2026-11-13",
       "category": "技术",
@@ -20,7 +20,7 @@
     },
     {
       "id": 11,
-      "title": "WinPE 与优启通系统盘完全指南：启动原理、制作、命令行部署与应急维护",
+      "title": "WinPE 系统盘指南：制作、部署与维护",
       "excerpt": "不止于「点下一步」。从 UEFI/Legacy 启动链与 FAT32 4GB 限制讲起，给出可复制的 diskpart + DISM + bcdboot 部署流程、驱动注入、进入 PE 后的标准作业顺序、排障对照表，以及 Ventoy、定制 boot.wim、PXE 批量部署的进阶路线。",
       "date": "2026-11-12",
       "category": "技术",
@@ -39,7 +39,7 @@
     },
     {
       "id": 1,
-      "title": "Python 入门教程：从零开始掌握 Python 基础",
+      "title": "Python 入门教程：从零掌握基础",
       "excerpt": "Python 是一门简洁优雅、功能强大的编程语言，非常适合作为第一门编程语言。本文将从环境搭建讲起，带你逐步掌握变量、数据类型、流程控制、函数等核心语法，为后续深入学习打下坚实基础。",
       "date": "2024-01-01",
       "category": "技术",
@@ -52,7 +52,7 @@
     },
     {
       "id": 2,
-      "title": "Pythonic 的高效方法和技巧与魔法",
+      "title": "Pythonic 高效方法：技巧与魔法",
       "excerpt": "Python 以其优雅的语法和强大的表达能力而闻名。本文将深入探讨 Pythonic 的编程风格，分享一系列提高代码效率、可读性和简洁性的技巧和魔法，帮助你写出更符合 Python 哲学的高质量代码。",
       "date": "2024-01-02",
       "category": "技术",
@@ -66,7 +66,7 @@
     },
     {
       "id": 3,
-      "title": "Python 各数据类型的高效方法、技巧与魔法",
+      "title": "Python 数据类型：高效方法与技巧",
       "excerpt": "Python 提供了丰富的数据类型，每种类型都有其独特的方法和技巧。本文将深入探讨 Python 中常用数据类型的高效使用方法、实用技巧和一些令人惊叹的\"魔法\"操作，帮助你充分发挥每种数据类型的潜力。",
       "date": "2024-01-03",
       "category": "技术",
@@ -80,7 +80,7 @@
     },
     {
       "id": 4,
-      "title": "Python 使用 boto3 模块操作 DynamoDB 和 S3",
+      "title": "boto3 操作：DynamoDB 与 S3",
       "excerpt": "boto3 是 AWS 的官方 Python SDK，用于与 AWS 服务进行交互。本文将介绍如何使用 boto3 模块操作 DynamoDB 和 S3 这两个常用的 AWS 服务，包括基本的 CRUD 操作和常见的使用场景。",
       "date": "2024-01-04",
       "category": "技术",
@@ -95,7 +95,7 @@
     },
     {
       "id": 5,
-      "title": "Windows 11 终端美化完全指南：从渲染原理到可维护的配置体系",
+      "title": "Windows 11 终端美化：渲染与配置",
       "excerpt": "不止是换个配色。讲清终端 / Shell / ConPTY 三层关系、Nerd Font 与 PUA 字形的原理、settings.json 逐项配置、Oh My Posh 与 PSReadLine，附完整可复制配置与乱码、透明失效、SSH 主题不生效等排障表。",
       "date": "2026-11-11",
       "category": "技术",
@@ -111,7 +111,7 @@
     },
     {
       "id": 6,
-      "title": "从零到通关：我做的 Python 游戏化学习平台，以及背后的设计取舍",
+      "title": "从零到通关：游戏化学习平台的设计取舍",
       "excerpt": "一个纯前端、打开浏览器就能学 Python 的关卡式平台：30 关 × 6 阶段 × 4 种答题模式，Pyodide 在浏览器内执行代码，levels.json 单一数据源 + 构建期生成参考解。讲清架构、关键决策、踩过的坑与局限。",
       "date": "2026-11-11",
       "category": "技术",
@@ -127,7 +127,7 @@
     },
     {
       "id": 7,
-      "title": "用 uv 管理 Python 多环境：从解析原理到 CI 与生产落地",
+      "title": "uv 管理 Python 环境：解析到生产",
       "excerpt": "uv 不只是「更快的 pip」。讲清它如何用 Rust + 全局缓存 + 硬链接统一 Python 版本/虚拟环境/依赖/工具，给出 pyproject.toml、uv.lock、PEP 723 内联脚本、依赖分组、--env-file 与 uv sync --frozen 的完整多环境方案，附迁移与排障表。",
       "date": "2026-11-11",
       "category": "技术",
@@ -143,7 +143,7 @@
     },
     {
       "id": 8,
-      "title": "Python 装饰器深入：从闭包与描述符到生产级模式",
+      "title": "Python 装饰器：闭包到生产级模式",
       "excerpt": "不止于 @ 语法糖。讲清闭包与自由变量、functools.wraps 与 __wrapped__、带参装饰器的三种写法、类装饰器与描述符交互、异步与生成器陷阱，以及重试/缓存/注册器等生产模式与性能取舍。",
       "date": "2026-11-11",
       "category": "技术",
@@ -159,7 +159,7 @@
     },
     {
       "id": 9,
-      "title": "用沙箱验证程序：隔离模型、可复制的容器配方与结果判读",
+      "title": "沙箱验证程序：隔离模型与容器配方",
       "date": "2026-11-12",
       "category": "技术",
       "tags": [
@@ -175,7 +175,7 @@
     },
     {
       "id": 10,
-      "title": "像高手一样用基础网络命令：分层排查框架与网络环境判读",
+      "title": "基础网络命令：分层排查与环境判读",
       "excerpt": "不止列命令。用「本机配置 → 链路网关 → 路由 → DNS → 传输应用」五层框架串起 ipconfig/ip、ping、tracert、dig、ss、curl，讲清 ICMP 与 TTL 原理、MTU 分片、NAT/CGNAT 识别、延迟抖动丢包判读，附跨平台命令对照与症状速查表。",
       "date": "2026-11-12",
       "category": "技术",
@@ -191,7 +191,7 @@
     },
     {
       "id": 13,
-      "title": "SR650 远程装机操作卡：BMC、本地 HTTP 服务与虚拟介质挂载（Windows Server 2019）",
+      "title": "SR650 远程装机：BMC 与虚拟介质",
       "excerpt": "用 XCC 带外控制台远程给 SR650 装 Windows Server 2019 的完整操作卡：BMC 连通与口令坑、IIS 与 Python http.server 两种 HTTP 服务方案的取舍、虚拟介质挂载的 URL 规则、抢引导与装完后的介质卸载。",
       "date": "2026-11-30",
       "category": "技术",
@@ -209,7 +209,7 @@
     },
     {
       "id": 14,
-      "title": "Windows Server 2019 域环境落地：AD 域、DNS、DHCP 与文件服务器的一次打通",
+      "title": "Server 2019 域环境：AD、DNS 与 DHCP",
       "excerpt": "从工作组到域环境的完整配置链：AD 林与域控提升（含域名选择的真实取舍）、AD 集成 DNS 的转发器与静态记录、DHCP 作用域与三个关键选项、文件服务器的共享权限与 NTFS 取交集模型。每个环节同时给出 PowerShell 命令与服务器管理器的图形化路径，附逐环节排障表与交付验收清单。",
       "date": "2026-12-03",
       "category": "技术",
@@ -227,7 +227,7 @@
     },
     {
       "id": 15,
-      "title": "Linux 装机后必装清单：四个发行版、三类显卡与开发环境的一次性收尾",
+      "title": "Linux 装机清单：发行版、显卡与开发环境",
       "excerpt": "装完系统之后真正耗时的收尾工作。覆盖 Ubuntu 26.04、Debian 13、Fedora 45、Arch Linux 的基础工具、Intel/AMD/NVIDIA 驱动分支选择、CUDA 与容器 GPU 挂载、开发工具链，附验收脚本与故障速查表。",
       "date": "2026-12-09",
       "category": "技术",
@@ -247,7 +247,7 @@
     },
     {
       "id": 16,
-      "title": "Linux 安装包格式与安装命令速查：Debian、RHEL、Arch 三大系",
+      "title": "Linux 安装包速查：Debian、RHEL、Arch",
       "excerpt": "以 Debian（.deb）、RHEL（.rpm）、Arch（.pkg.tar.zst）三大系为主线，讲清每一系的工具分层、仓库机制、依赖模型、元数据规范、签名验证、升降级与排障手法，附不安装即解包的实用技巧、三大系命令对照与其他发行版速查表。",
       "date": "2026-12-09",
       "category": "技术",
@@ -269,7 +269,7 @@
     },
     {
       "id": 17,
-      "title": "Linux 管道符、重定向、变量与常用命令速查：从单条命令到文本流水线",
+      "title": "Linux 管道与重定向：变量和常用命令速查",
       "excerpt": "以管道符、重定向、变量、常用命令四条主线，讲清进程的三个流、管道与重定向的分工、stderr 的坑、变量的引号与参数展开，最后用高频 IP 统计、批量改名与报告生成三条真实流水线把四者串起来。",
       "date": "2026-12-15",
       "category": "技术",

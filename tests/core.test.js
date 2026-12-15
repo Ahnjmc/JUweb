@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   localDateISO, parseTags, tagsToInput, normalizeArticle, normalizePayload,
   buildPayload, sortArticles, totalPages, clampPage, paginate, nextId,
-  escapeHTML, stripHTML, sanitizeHTMLString
+  escapeHTML, stripHTML, splitTitle, sanitizeHTMLString
 } from '../js/core.js';
 
 test('localDateISO 使用本地日历字段，而不是 UTC 日期', () => {
@@ -86,6 +86,18 @@ test('sortArticles 按日期倒序', () => {
 test('escapeHTML / stripHTML', () => {
   assert.equal(escapeHTML('<a href="x">&</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;');
   assert.equal(stripHTML('<p>你好  <strong>世界</strong></p>'), '你好 世界');
+});
+
+test('splitTitle 在中英文冒号处拆出主副标题', () => {
+  assert.deepEqual(splitTitle('Linux 管道与重定向：变量和常用命令速查'), {
+    main: 'Linux 管道与重定向',
+    sub: '变量和常用命令速查'
+  });
+  assert.deepEqual(splitTitle('boto3 操作: DynamoDB 与 S3'), {
+    main: 'boto3 操作',
+    sub: 'DynamoDB 与 S3'
+  });
+  assert.deepEqual(splitTitle('短标题'), { main: '短标题', sub: '' });
 });
 
 test('sanitizeHTMLString 清除脚本、事件属性与危险协议', () => {

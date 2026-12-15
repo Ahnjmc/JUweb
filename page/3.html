@@ -26,7 +26,7 @@
 
   <div class="shell">
     <header class="brand">
-      <span class="brand__meta">第 21 期，2026-12-09</span>
+      <span class="brand__meta">第 22 期，2026-12-15</span>
       <button id="themeToggle" class="brand__theme" type="button" aria-pressed="false">深色</button>
     </header>
 
@@ -43,17 +43,17 @@
         </div>
         <div id="articleList"><article class="entry">
           <time class="entry__date" datetime="2024-01-03">2024.01.03</time>
-          <h3 class="entry__title"><a href="../posts/3.html">Python 各数据类型的高效方法、技巧与魔法</a></h3>
+          <h3 class="entry__title"><a href="../posts/3.html"><span class="entry__title-main">Python 数据类型</span><span class="entry__title-sub">高效方法与技巧</span></a></h3>
           <p class="entry__excerpt">Python 提供了丰富的数据类型，每种类型都有其独特的方法和技巧。本文将深入探讨 Python 中常用数据类型的高效使用方法、实用技巧和一些令人惊叹的&quot;魔法&quot;操作，帮助你充分发挥每种数据类型的潜力。</p>
         </article>
         <article class="entry">
           <time class="entry__date" datetime="2024-01-02">2024.01.02</time>
-          <h3 class="entry__title"><a href="../posts/2.html">Pythonic 的高效方法和技巧与魔法</a></h3>
+          <h3 class="entry__title"><a href="../posts/2.html"><span class="entry__title-main">Pythonic 高效方法</span><span class="entry__title-sub">技巧与魔法</span></a></h3>
           <p class="entry__excerpt">Python 以其优雅的语法和强大的表达能力而闻名。本文将深入探讨 Pythonic 的编程风格，分享一系列提高代码效率、可读性和简洁性的技巧和魔法，帮助你写出更符合 Python 哲学的高质量代码。</p>
         </article>
         <article class="entry">
           <time class="entry__date" datetime="2024-01-01">2024.01.01</time>
-          <h3 class="entry__title"><a href="../posts/1.html">Python 入门教程：从零开始掌握 Python 基础</a></h3>
+          <h3 class="entry__title"><a href="../posts/1.html"><span class="entry__title-main">Python 入门教程</span><span class="entry__title-sub">从零掌握基础</span></a></h3>
           <p class="entry__excerpt">Python 是一门简洁优雅、功能强大的编程语言，非常适合作为第一门编程语言。本文将从环境搭建讲起，带你逐步掌握变量、数据类型、流程控制、函数等核心语法，为后续深入学习打下坚实基础。</p>
         </article></div>
         <nav id="pagination" class="pagination" aria-label="文章分页"><a href="2.html">上一页</a>
@@ -65,7 +65,7 @@
 
     <footer class="site-footer">
       <span>© <span id="year"></span> DRGJU</span>
-      <span>第 21 期 · 更新 2026-12-09</span>
+      <span>第 22 期 · 更新 2026-12-15</span>
     </footer>
   </div>
 
@@ -79,14 +79,21 @@
   <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
   <button id="musicToggle" class="float-btn float-btn--music" type="button"
           aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
-    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M9.5 7.5 17 12l-7.5 4.5Z"/>
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M8 6.5 18 12 8 17.5Z"/>
     </svg>
-    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" hidden>
-      <path d="M9.5 7.5v9M14.5 7.5v9"/>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M9 7v10M15 7v10"/>
+    </svg>
+    <svg class="float-icon float-icon--loading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M12 4a8 8 0 1 1-8 8"/>
+    </svg>
+    <svg class="float-icon float-icon--error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M7 7l10 10M17 7 7 17"/>
     </svg>
   </button>
-  <audio id="bgMusic" src="../media/bgyy.mp3" loop preload="none"></audio>
+  <span id="musicStatus" class="visually-hidden" aria-live="polite"></span>
+  <audio id="bgMusic" src="../media/bgyy.mp3" loop preload="metadata"></audio>
 </div>
 
 <button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>

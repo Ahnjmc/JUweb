@@ -25,12 +25,16 @@ function fill(template, values) {
 
 function renderRow(article, base) {
   const href = `${base}posts/${article.id}.html`;
-  // 极简纯文字行：日期 → 标题 → 摘要，标题整行可点
+  // 极简纯文字行：日期 → 主标题 + 副标题 → 摘要，标题整行可点
   const dateISO = escapeHTML(article.date);
   const dateLabel = dateISO.replaceAll('-', '.');
+  const { main, sub } = splitTitle(article.title);
+  const titleHTML = sub
+    ? `<span class="entry__title-main">${escapeHTML(main)}</span><span class="entry__title-sub">${escapeHTML(sub)}</span>`
+    : `<span class="entry__title-main">${escapeHTML(main)}</span>`;
   return `<article class="entry">
           <time class="entry__date" datetime="${dateISO}">${dateLabel}</time>
-          <h3 class="entry__title"><a href="${href}">${escapeHTML(article.title)}</a></h3>
+          <h3 class="entry__title"><a href="${href}">${titleHTML}</a></h3>
           <p class="entry__excerpt">${escapeHTML(article.excerpt)}</p>
         </article>`;
 }

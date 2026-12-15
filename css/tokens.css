@@ -39,7 +39,7 @@
   --float-btn-border: oklch(0 0 0 / 0.56);
   --float-btn-border-hover: #17171A;
   --float-btn-ink: #57575B;
-  --float-btn-error: oklch(48% 0.11 27);
+  --float-btn-error: oklch(48% 0 0);
 
   --font-display: "Instrument Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Instrument Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
@@ -74,5 +74,5 @@
   --float-btn-border: oklch(100% 0 0 / 0.48);
   --float-btn-border-hover: #EDEDEA;
   --float-btn-ink: #A6A6A3;
-  --float-btn-error: oklch(72% 0.14 27);
+  --float-btn-error: oklch(72% 0 0);
 }
