@@ -25,84 +25,43 @@
   <a class="visually-hidden" href="#articles">跳到文章归档</a>
 
   <div class="shell">
-    <div class="main-col">
-      <header class="brand">
-        <span class="brand__meta">第 21 期，2026-12-09</span>
-        <nav class="brand__nav" aria-label="主导航">
-          <a href="#articles">文章</a>
-          <a href="#about">关于</a>
-          <button id="themeToggle" type="button" aria-pressed="false">深色</button>
-        </nav>
-      </header>
+    <header class="brand">
+      <span class="brand__meta">第 21 期，2026-12-09</span>
+      <button id="themeToggle" class="brand__theme" type="button" aria-pressed="false">深色</button>
+    </header>
 
-      <main>
-        <section class="hero" aria-labelledby="heroTitle">
-          <h1 id="heroTitle" class="hero__name"><a href="../index.html">DRGJU</a></h1>
-          <p class="hero__lead">白天写代码，晚上写文章。一个记录技术探索与日常思考的个人博客。</p>
-          <dl class="hero__facts">
-            <div><dt>全部文章</dt><dd>16</dd></div>
-            <div><dt>当前期号</dt><dd>21</dd></div>
-            <div><dt>最近更新</dt><dd>2026-12-09</dd></div>
-          </dl>
-        </section>
+    <main>
+      <section class="hero" aria-labelledby="heroTitle">
+        <h1 id="heroTitle" class="hero__name"><a href="../index.html">DRGJU</a></h1>
+        <p class="hero__lead">白天写代码，晚上写文章。一个记录技术探索与日常思考的个人博客。</p>
+      </section>
 
-        <section id="articles" class="archive" aria-labelledby="listTitle">
-          <div class="archive__head">
-            <h2 id="listTitle">文章归档</h2>
-            <span id="articleCount" class="archive__count">共 16 篇</span>
-          </div>
-          <div id="articleList"><article class="entry">
-          <span class="entry__thumb entry__thumb--empty" aria-hidden="true"></span>
-          <div class="entry__body">
-            <h3 class="entry__title"><a href="../posts/2.html">Pythonic 的高效方法和技巧与魔法</a></h3>
-            <p class="entry__excerpt">Python 以其优雅的语法和强大的表达能力而闻名。本文将深入探讨 Pythonic 的编程风格，分享一系列提高代码效率、可读性和简洁性的技巧和魔法，帮助你写出更符合 Python 哲学的高质量代码。</p>
-            <a class="entry__more" href="../posts/2.html" aria-label="读《Pythonic 的高效方法和技巧与魔法》">读这一篇</a>
-          </div>
-          <div class="entry__side">
-            <time class="entry__date" datetime="2024-01-02">2024-01-02</time>
-            <ul class="entry__tags"><li>技术</li><li>Python</li><li>Pythonic</li><li>技巧</li><li>魔法</li></ul>
-          </div>
+      <section id="articles" class="archive" aria-labelledby="listTitle">
+        <div class="archive__head">
+          <h2 id="listTitle">文章归档</h2>
+          <span id="articleCount" class="archive__count">共 16 篇</span>
+        </div>
+        <div id="articleList"><article class="entry">
+          <time class="entry__date" datetime="2024-01-02">2024.01.02</time>
+          <h3 class="entry__title"><a href="../posts/2.html">Pythonic 的高效方法和技巧与魔法</a></h3>
+          <p class="entry__excerpt">Python 以其优雅的语法和强大的表达能力而闻名。本文将深入探讨 Pythonic 的编程风格，分享一系列提高代码效率、可读性和简洁性的技巧和魔法，帮助你写出更符合 Python 哲学的高质量代码。</p>
         </article>
         <article class="entry">
-          <span class="entry__thumb entry__thumb--empty" aria-hidden="true"></span>
-          <div class="entry__body">
-            <h3 class="entry__title"><a href="../posts/1.html">Python 入门教程：从零开始掌握 Python 基础</a></h3>
-            <p class="entry__excerpt">Python 是一门简洁优雅、功能强大的编程语言，非常适合作为第一门编程语言。本文将从环境搭建讲起，带你逐步掌握变量、数据类型、流程控制、函数等核心语法，为后续深入学习打下坚实基础。</p>
-            <a class="entry__more" href="../posts/1.html" aria-label="读《Python 入门教程：从零开始掌握 Python 基础》">读这一篇</a>
-          </div>
-          <div class="entry__side">
-            <time class="entry__date" datetime="2024-01-01">2024-01-01</time>
-            <ul class="entry__tags"><li>技术</li><li>Python</li><li>入门教程</li><li>编程基础</li></ul>
-          </div>
+          <time class="entry__date" datetime="2024-01-01">2024.01.01</time>
+          <h3 class="entry__title"><a href="../posts/1.html">Python 入门教程：从零开始掌握 Python 基础</a></h3>
+          <p class="entry__excerpt">Python 是一门简洁优雅、功能强大的编程语言，非常适合作为第一门编程语言。本文将从环境搭建讲起，带你逐步掌握变量、数据类型、流程控制、函数等核心语法，为后续深入学习打下坚实基础。</p>
         </article></div>
-          <nav id="pagination" class="pagination" aria-label="文章分页"><a href="page/2.html">上一页</a>
+        <nav id="pagination" class="pagination" aria-label="文章分页"><a href="page/2.html">上一页</a>
         <a href="../index.html">第 1 页</a>
         <a href="page/2.html">第 2 页</a>
         <a href="page/3.html" aria-current="page">第 3 页</a></nav>
-        </section>
-      </main>
-    </div>
+      </section>
+    </main>
 
-    <aside class="rail" aria-label="站点信息">
-      <div class="rail__top" id="about">
-        <p class="rail__bio">
-          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">DRGJU</a> 是一个热爱技术与文字的普通人。白天写代码，晚上写文章。喜欢探索新技术，也喜欢回味经典。相信好的代码像诗一样优雅，好的文章像老友聊天一样自然。
-        </p>
-        <div class="rail__links">
-          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="#articles">文章归档</a>
-        </div>
-      </div>
-      <div class="rail__bottom">
-        <dl class="rail__facts">
-          <div><dt>收录</dt><dd>16 篇</dd></div>
-          <div><dt>本期</dt><dd>第 21 期</dd></div>
-          <div><dt>更新</dt><dd>2026-12-09</dd></div>
-          <div><dt>起始</dt><dd>2024-01-01</dd></div>
-        </dl>
-        <p style="margin-top: var(--space-lg);">© <span id="year"></span></p>
-      </div>
-    </aside>
+    <footer class="site-footer">
+      <span>© <span id="year"></span> DRGJU</span>
+      <span>第 21 期 · 更新 2026-12-09</span>
+    </footer>
   </div>
 
   <p id="notice" class="visually-hidden" role="status"></p>

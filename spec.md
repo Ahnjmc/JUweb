@@ -22,20 +22,19 @@
 
 ### 3.1 首页 `index.html`
 
-- 报头：字标「墨迹」、期号与更新日期、导航（文章 / 关于 / 主题切换），双线规则收口。
-- 首屏（Index posture）：双栏骨架。左侧为报头行（墨迹 / 期号 / 导航）+ 首屏（账号名 DRGJU + 一句简介 + 数据行：全部文章数 / 当期期号 / 最近更新，不显示头像、不设按钮）+ 文章清单；右侧为整页吸顶固定栏，顶部是作者简介与链接，底部是刊记数据（收录 / 本期 / 更新 / 起始）与年份。
-- 文章清单（entry）：每行两段——左侧「标题 + 摘要 + 读这一篇」，右侧「日期 + 灰色标签竖排堆叠（最多 6 条）」；行间 1px 发丝线分隔。
-- 归档区：`h2 文章归档` + 篇数，下面为静态文章行。每行含日期（tabular 数字）、标题链接、摘要、分类与标签、一个阅读链接；行间发丝线。
-- 收尾（刊记 band，方案 A）：原本独立的「关于我」与页脚合并为一个换纸区。左 4fr 超大刊名字标「墨迹」与标语；中 5fr 「关于我」标题与两段自述（单栏短行）；右 3fr 刊记表（收录 / 本期 / 更新 / 起始 / 去处，均为真实数据，数字 agate 右对齐）。底部发丝线收年份、期号与真实链接。音乐控件已移至悬浮层。
-- 文章页保留简化 statement 页脚，不重复作者自述。
+- 报头：期号与更新日期、主题切换按钮，底部发丝线收口。
+- 首屏（Index posture）：**单栏中轴**（40rem）。账号名 DRGJU + 一句定位陈述；不显示头像、不设数据行与按钮。
+- 文章清单（entry）：纯文字三行——日期 → 标题 → 摘要；日期 `YYYY.MM.DD` 等宽、标题整行可点；行间发丝线。缩略图、标签竖排、"读这一篇" 已移除。
+- 归档区：`h2 文章归档` + 篇数，下面是静态文章行。
+- 收尾：单行页脚，主刻线顶边，左「© 年 DRGJU」、右「第 N 期 · 更新 YYYY-MM-DD」；窄屏堆叠。
 - 悬浮控件：左下音乐（单按钮切换播放 / 暂停，图标与 `aria-pressed` 同步）、右下回到顶部（页首隐藏，滚动超过 240px 显示，点击平滑回顶后保持隐藏），圆形实底描边、八态齐全，深色模式使用独立高对比令牌。由 `templates/controls.html` 注入首页、分页与所有文章页。
-- 保留的脚本钩子：`#articleList`、`#pagination`、`#articleCount`、`#notice`、`#year`、`#themeToggle`、`#musicControl`、`#playBtn`、`#pauseBtn`、`#bgMusic`、`#backToTop`。
+- 保留的脚本钩子：`#articleList`、`#pagination`、`#articleCount`、`#notice`、`#year`、`#themeToggle`、`#musicControl`、`#musicToggle`、`#bgMusic`、`#backToTop`。
 
 ### 3.2 文章页 `posts/<id>.html`
 
 - 独立 `title`、`description`、canonical、OG、`article:published_time`。
 - 报头、返回目录链接、大标题、分类与日期、标签、静态消毒后的正文。
-- 标题区与正文同轴居中（标题 `max-width: 26ch`、底部 1px 实线）；正文收进**居中的 40rem 阅读栏**（约 37 个汉字/行），代码块与表格铺满内容宽度。
+- 标题区与正文同轴居中（标题 `clamp(2rem, 3.2vw + .75rem, 3.25rem)` / 500、底部发丝线）；正文收进**居中的 40rem 阅读栏**（约 37 个汉字/行），代码块与表格铺满这条中轴。
 - 内嵌 `<script type="application/json" id="post-data">` 供 `post.js` 二次渲染（正文已静态存在，脚本失败也不影响阅读）。
 - 保留 `#postTitle`、`#postCategory`、`#postDate`、`#postTags`、`#postContent`、`#postActions`、`#post-data`、`#notice`、`#year`。
 

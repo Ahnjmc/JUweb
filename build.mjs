@@ -24,24 +24,13 @@ function fill(template, values) {
 
 function renderRow(article, base) {
   const href = `${base}posts/${article.id}.html`;
-  // 标签堆叠限 6 条：参考站的灰色标签栏是一列短清单，过长会撑高整行
-  const tags = [article.category, ...(article.tags || [])].filter(Boolean).slice(0, 6);
-  const tagItems = tags.map((tag) => `<li>${escapeHTML(tag)}</li>`).join('');
-  // 题图摘到列表里，标题左侧以缩略图呈现；无图文章留空位保持对齐
-  const cover = article.cover
-    ? `<a class="entry__thumb-link" href="${href}" tabindex="-1" aria-hidden="true"><img class="entry__thumb" src="${escapeHTML(article.cover.src)}" alt="" loading="lazy" width="120" height="120"></a>`
-    : '<span class="entry__thumb entry__thumb--empty" aria-hidden="true"></span>';
+  // 极简纯文字行：日期 → 标题 → 摘要，标题整行可点
+  const dateISO = escapeHTML(article.date);
+  const dateLabel = dateISO.replaceAll('-', '.');
   return `<article class="entry">
-          ${cover}
-          <div class="entry__body">
-            <h3 class="entry__title"><a href="${href}">${escapeHTML(article.title)}</a></h3>
-            <p class="entry__excerpt">${escapeHTML(article.excerpt)}</p>
-            <a class="entry__more" href="${href}" aria-label="读《${escapeHTML(article.title)}》">读这一篇</a>
-          </div>
-          <div class="entry__side">
-            <time class="entry__date" datetime="${escapeHTML(article.date)}">${escapeHTML(article.date)}</time>
-            <ul class="entry__tags">${tagItems}</ul>
-          </div>
+          <time class="entry__date" datetime="${dateISO}">${dateLabel}</time>
+          <h3 class="entry__title"><a href="${href}">${escapeHTML(article.title)}</a></h3>
+          <p class="entry__excerpt">${escapeHTML(article.excerpt)}</p>
         </article>`;
 }
 

@@ -25,145 +25,69 @@
   <a class="visually-hidden" href="#articles">跳到文章归档</a>
 
   <div class="shell">
-    <div class="main-col">
-      <header class="brand">
-        <span class="brand__meta">第 21 期，2026-12-09</span>
-        <nav class="brand__nav" aria-label="主导航">
-          <a href="#articles">文章</a>
-          <a href="#about">关于</a>
-          <button id="themeToggle" type="button" aria-pressed="false">深色</button>
-        </nav>
-      </header>
+    <header class="brand">
+      <span class="brand__meta">第 21 期，2026-12-09</span>
+      <button id="themeToggle" class="brand__theme" type="button" aria-pressed="false">深色</button>
+    </header>
 
-      <main>
-        <section class="hero" aria-labelledby="heroTitle">
-          <h1 id="heroTitle" class="hero__name"><a href="../index.html">DRGJU</a></h1>
-          <p class="hero__lead">白天写代码，晚上写文章。一个记录技术探索与日常思考的个人博客。</p>
-          <dl class="hero__facts">
-            <div><dt>全部文章</dt><dd>16</dd></div>
-            <div><dt>当前期号</dt><dd>21</dd></div>
-            <div><dt>最近更新</dt><dd>2026-12-09</dd></div>
-          </dl>
-        </section>
+    <main>
+      <section class="hero" aria-labelledby="heroTitle">
+        <h1 id="heroTitle" class="hero__name"><a href="../index.html">DRGJU</a></h1>
+        <p class="hero__lead">白天写代码，晚上写文章。一个记录技术探索与日常思考的个人博客。</p>
+      </section>
 
-        <section id="articles" class="archive" aria-labelledby="listTitle">
-          <div class="archive__head">
-            <h2 id="listTitle">文章归档</h2>
-            <span id="articleCount" class="archive__count">共 16 篇</span>
-          </div>
-          <div id="articleList"><article class="entry">
-          <a class="entry__thumb-link" href="../posts/9.html" tabindex="-1" aria-hidden="true"><img class="entry__thumb" src="https://images.pexels.com/photos/40097286/pexels-photo-40097286.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280" alt="" loading="lazy" width="120" height="120"></a>
-          <div class="entry__body">
-            <h3 class="entry__title"><a href="../posts/9.html">用沙箱验证程序：隔离模型、可复制的容器配方与结果判读</a></h3>
-            <p class="entry__excerpt">不只是 docker run --network none。从威胁模型与隔离层次对比讲起，给出一份带 cap-drop、只读根文件系统、资源限额的完整验证配方，讲清如何观察文件/网络/系统调用变化、怎样设计判定标准，以及容器不是安全边界这一关键局限。</p>
-            <a class="entry__more" href="../posts/9.html" aria-label="读《用沙箱验证程序：隔离模型、可复制的容器配方与结果判读》">读这一篇</a>
-          </div>
-          <div class="entry__side">
-            <time class="entry__date" datetime="2026-11-12">2026-11-12</time>
-            <ul class="entry__tags"><li>技术</li><li>沙箱</li><li>安全</li><li>Docker</li><li>隔离</li><li>seccomp</li></ul>
-          </div>
+      <section id="articles" class="archive" aria-labelledby="listTitle">
+        <div class="archive__head">
+          <h2 id="listTitle">文章归档</h2>
+          <span id="articleCount" class="archive__count">共 16 篇</span>
+        </div>
+        <div id="articleList"><article class="entry">
+          <time class="entry__date" datetime="2026-11-12">2026.11.12</time>
+          <h3 class="entry__title"><a href="../posts/9.html">用沙箱验证程序：隔离模型、可复制的容器配方与结果判读</a></h3>
+          <p class="entry__excerpt">不只是 docker run --network none。从威胁模型与隔离层次对比讲起，给出一份带 cap-drop、只读根文件系统、资源限额的完整验证配方，讲清如何观察文件/网络/系统调用变化、怎样设计判定标准，以及容器不是安全边界这一关键局限。</p>
         </article>
         <article class="entry">
-          <a class="entry__thumb-link" href="../posts/8.html" tabindex="-1" aria-hidden="true"><img class="entry__thumb" src="https://images.pexels.com/photos/17729218/pexels-photo-17729218.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280" alt="" loading="lazy" width="120" height="120"></a>
-          <div class="entry__body">
-            <h3 class="entry__title"><a href="../posts/8.html">Python 装饰器深入：从闭包与描述符到生产级模式</a></h3>
-            <p class="entry__excerpt">不止于 @ 语法糖。讲清闭包与自由变量、functools.wraps 与 __wrapped__、带参装饰器的三种写法、类装饰器与描述符交互、异步与生成器陷阱，以及重试/缓存/注册器等生产模式与性能取舍。</p>
-            <a class="entry__more" href="../posts/8.html" aria-label="读《Python 装饰器深入：从闭包与描述符到生产级模式》">读这一篇</a>
-          </div>
-          <div class="entry__side">
-            <time class="entry__date" datetime="2026-11-11">2026-11-11</time>
-            <ul class="entry__tags"><li>技术</li><li>Python</li><li>装饰器</li><li>闭包</li><li>functools</li><li>元编程</li></ul>
-          </div>
+          <time class="entry__date" datetime="2026-11-11">2026.11.11</time>
+          <h3 class="entry__title"><a href="../posts/8.html">Python 装饰器深入：从闭包与描述符到生产级模式</a></h3>
+          <p class="entry__excerpt">不止于 @ 语法糖。讲清闭包与自由变量、functools.wraps 与 __wrapped__、带参装饰器的三种写法、类装饰器与描述符交互、异步与生成器陷阱，以及重试/缓存/注册器等生产模式与性能取舍。</p>
         </article>
         <article class="entry">
-          <a class="entry__thumb-link" href="../posts/7.html" tabindex="-1" aria-hidden="true"><img class="entry__thumb" src="https://images.pexels.com/photos/20273065/pexels-photo-20273065.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280" alt="" loading="lazy" width="120" height="120"></a>
-          <div class="entry__body">
-            <h3 class="entry__title"><a href="../posts/7.html">用 uv 管理 Python 多环境：从解析原理到 CI 与生产落地</a></h3>
-            <p class="entry__excerpt">uv 不只是「更快的 pip」。讲清它如何用 Rust + 全局缓存 + 硬链接统一 Python 版本/虚拟环境/依赖/工具，给出 pyproject.toml、uv.lock、PEP 723 内联脚本、依赖分组、--env-file 与 uv sync --frozen 的完整多环境方案，附迁移与排障表。</p>
-            <a class="entry__more" href="../posts/7.html" aria-label="读《用 uv 管理 Python 多环境：从解析原理到 CI 与生产落地》">读这一篇</a>
-          </div>
-          <div class="entry__side">
-            <time class="entry__date" datetime="2026-11-11">2026-11-11</time>
-            <ul class="entry__tags"><li>技术</li><li>Python</li><li>uv</li><li>环境配置</li><li>依赖管理</li><li>pyproject.toml</li></ul>
-          </div>
+          <time class="entry__date" datetime="2026-11-11">2026.11.11</time>
+          <h3 class="entry__title"><a href="../posts/7.html">用 uv 管理 Python 多环境：从解析原理到 CI 与生产落地</a></h3>
+          <p class="entry__excerpt">uv 不只是「更快的 pip」。讲清它如何用 Rust + 全局缓存 + 硬链接统一 Python 版本/虚拟环境/依赖/工具，给出 pyproject.toml、uv.lock、PEP 723 内联脚本、依赖分组、--env-file 与 uv sync --frozen 的完整多环境方案，附迁移与排障表。</p>
         </article>
         <article class="entry">
-          <a class="entry__thumb-link" href="../posts/6.html" tabindex="-1" aria-hidden="true"><img class="entry__thumb" src="https://images.pexels.com/photos/31024672/pexels-photo-31024672.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280" alt="" loading="lazy" width="120" height="120"></a>
-          <div class="entry__body">
-            <h3 class="entry__title"><a href="../posts/6.html">从零到通关：我做的 Python 游戏化学习平台，以及背后的设计取舍</a></h3>
-            <p class="entry__excerpt">一个纯前端、打开浏览器就能学 Python 的关卡式平台：30 关 × 6 阶段 × 4 种答题模式，Pyodide 在浏览器内执行代码，levels.json 单一数据源 + 构建期生成参考解。讲清架构、关键决策、踩过的坑与局限。</p>
-            <a class="entry__more" href="../posts/6.html" aria-label="读《从零到通关：我做的 Python 游戏化学习平台，以及背后的设计取舍》">读这一篇</a>
-          </div>
-          <div class="entry__side">
-            <time class="entry__date" datetime="2026-11-11">2026-11-11</time>
-            <ul class="entry__tags"><li>技术</li><li>Python</li><li>游戏化学习</li><li>Pyodide</li><li>前端</li><li>项目</li></ul>
-          </div>
+          <time class="entry__date" datetime="2026-11-11">2026.11.11</time>
+          <h3 class="entry__title"><a href="../posts/6.html">从零到通关：我做的 Python 游戏化学习平台，以及背后的设计取舍</a></h3>
+          <p class="entry__excerpt">一个纯前端、打开浏览器就能学 Python 的关卡式平台：30 关 × 6 阶段 × 4 种答题模式，Pyodide 在浏览器内执行代码，levels.json 单一数据源 + 构建期生成参考解。讲清架构、关键决策、踩过的坑与局限。</p>
         </article>
         <article class="entry">
-          <a class="entry__thumb-link" href="../posts/5.html" tabindex="-1" aria-hidden="true"><img class="entry__thumb" src="https://images.pexels.com/photos/9458996/pexels-photo-9458996.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280" alt="" loading="lazy" width="120" height="120"></a>
-          <div class="entry__body">
-            <h3 class="entry__title"><a href="../posts/5.html">Windows 11 终端美化完全指南：从渲染原理到可维护的配置体系</a></h3>
-            <p class="entry__excerpt">不止是换个配色。讲清终端 / Shell / ConPTY 三层关系、Nerd Font 与 PUA 字形的原理、settings.json 逐项配置、Oh My Posh 与 PSReadLine，附完整可复制配置与乱码、透明失效、SSH 主题不生效等排障表。</p>
-            <a class="entry__more" href="../posts/5.html" aria-label="读《Windows 11 终端美化完全指南：从渲染原理到可维护的配置体系》">读这一篇</a>
-          </div>
-          <div class="entry__side">
-            <time class="entry__date" datetime="2026-11-11">2026-11-11</time>
-            <ul class="entry__tags"><li>技术</li><li>Windows Terminal</li><li>PowerShell</li><li>Oh My Posh</li><li>Nerd Font</li><li>终端美化</li></ul>
-          </div>
+          <time class="entry__date" datetime="2026-11-11">2026.11.11</time>
+          <h3 class="entry__title"><a href="../posts/5.html">Windows 11 终端美化完全指南：从渲染原理到可维护的配置体系</a></h3>
+          <p class="entry__excerpt">不止是换个配色。讲清终端 / Shell / ConPTY 三层关系、Nerd Font 与 PUA 字形的原理、settings.json 逐项配置、Oh My Posh 与 PSReadLine，附完整可复制配置与乱码、透明失效、SSH 主题不生效等排障表。</p>
         </article>
         <article class="entry">
-          <span class="entry__thumb entry__thumb--empty" aria-hidden="true"></span>
-          <div class="entry__body">
-            <h3 class="entry__title"><a href="../posts/4.html">Python 使用 boto3 模块操作 DynamoDB 和 S3</a></h3>
-            <p class="entry__excerpt">boto3 是 AWS 的官方 Python SDK，用于与 AWS 服务进行交互。本文将介绍如何使用 boto3 模块操作 DynamoDB 和 S3 这两个常用的 AWS 服务，包括基本的 CRUD 操作和常见的使用场景。</p>
-            <a class="entry__more" href="../posts/4.html" aria-label="读《Python 使用 boto3 模块操作 DynamoDB 和 S3》">读这一篇</a>
-          </div>
-          <div class="entry__side">
-            <time class="entry__date" datetime="2024-01-04">2024-01-04</time>
-            <ul class="entry__tags"><li>技术</li><li>Python</li><li>boto3</li><li>DynamoDB</li><li>S3</li><li>AWS</li></ul>
-          </div>
+          <time class="entry__date" datetime="2024-01-04">2024.01.04</time>
+          <h3 class="entry__title"><a href="../posts/4.html">Python 使用 boto3 模块操作 DynamoDB 和 S3</a></h3>
+          <p class="entry__excerpt">boto3 是 AWS 的官方 Python SDK，用于与 AWS 服务进行交互。本文将介绍如何使用 boto3 模块操作 DynamoDB 和 S3 这两个常用的 AWS 服务，包括基本的 CRUD 操作和常见的使用场景。</p>
         </article>
         <article class="entry">
-          <span class="entry__thumb entry__thumb--empty" aria-hidden="true"></span>
-          <div class="entry__body">
-            <h3 class="entry__title"><a href="../posts/3.html">Python 各数据类型的高效方法、技巧与魔法</a></h3>
-            <p class="entry__excerpt">Python 提供了丰富的数据类型，每种类型都有其独特的方法和技巧。本文将深入探讨 Python 中常用数据类型的高效使用方法、实用技巧和一些令人惊叹的&quot;魔法&quot;操作，帮助你充分发挥每种数据类型的潜力。</p>
-            <a class="entry__more" href="../posts/3.html" aria-label="读《Python 各数据类型的高效方法、技巧与魔法》">读这一篇</a>
-          </div>
-          <div class="entry__side">
-            <time class="entry__date" datetime="2024-01-03">2024-01-03</time>
-            <ul class="entry__tags"><li>技术</li><li>Python</li><li>数据类型</li><li>技巧</li><li>魔法</li></ul>
-          </div>
+          <time class="entry__date" datetime="2024-01-03">2024.01.03</time>
+          <h3 class="entry__title"><a href="../posts/3.html">Python 各数据类型的高效方法、技巧与魔法</a></h3>
+          <p class="entry__excerpt">Python 提供了丰富的数据类型，每种类型都有其独特的方法和技巧。本文将深入探讨 Python 中常用数据类型的高效使用方法、实用技巧和一些令人惊叹的&quot;魔法&quot;操作，帮助你充分发挥每种数据类型的潜力。</p>
         </article></div>
-          <nav id="pagination" class="pagination" aria-label="文章分页"><a href="../index.html">上一页</a>
+        <nav id="pagination" class="pagination" aria-label="文章分页"><a href="../index.html">上一页</a>
         <a href="../index.html">第 1 页</a>
         <a href="page/2.html" aria-current="page">第 2 页</a>
         <a href="page/3.html">第 3 页</a>
         <a href="page/3.html">下一页</a></nav>
-        </section>
-      </main>
-    </div>
+      </section>
+    </main>
 
-    <aside class="rail" aria-label="站点信息">
-      <div class="rail__top" id="about">
-        <p class="rail__bio">
-          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">DRGJU</a> 是一个热爱技术与文字的普通人。白天写代码，晚上写文章。喜欢探索新技术，也喜欢回味经典。相信好的代码像诗一样优雅，好的文章像老友聊天一样自然。
-        </p>
-        <div class="rail__links">
-          <a href="https://github.com/DRGJU" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="#articles">文章归档</a>
-        </div>
-      </div>
-      <div class="rail__bottom">
-        <dl class="rail__facts">
-          <div><dt>收录</dt><dd>16 篇</dd></div>
-          <div><dt>本期</dt><dd>第 21 期</dd></div>
-          <div><dt>更新</dt><dd>2026-12-09</dd></div>
-          <div><dt>起始</dt><dd>2024-01-01</dd></div>
-        </dl>
-        <p style="margin-top: var(--space-lg);">© <span id="year"></span></p>
-      </div>
-    </aside>
+    <footer class="site-footer">
+      <span>© <span id="year"></span> DRGJU</span>
+      <span>第 21 期 · 更新 2026-12-09</span>
+    </footer>
   </div>
 
   <p id="notice" class="visually-hidden" role="status"></p>
