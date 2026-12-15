@@ -31,12 +31,22 @@
     <article>
       <header class="post__head">
         <a class="post__back" href="../index.html">返回目录</a>
-        <h1 id="postTitle" class="post__title">Python 装饰器深入：从闭包与描述符到生产级模式</h1>
-        <div class="post__meta">
-          <span id="postCategory">技术</span>
-          <time id="postDate" datetime="2026-11-11">2026-11-11</time>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">08</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-11-11">2026-11-11</time>
+            </div>
+            <h1 id="postTitle" class="post__title">Python 装饰器深入</h1>
+            <p id="postSubtitle" class="post__subtitle">从闭包与描述符到生产级模式</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">装饰器</span><span class="post__tag">闭包</span><span class="post__tag">functools</span><span class="post__tag">元编程</span><span class="post__tag">进阶</span></div>
+          </div>
         </div>
-        <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">装饰器</span><span class="post__tag">闭包</span><span class="post__tag">functools</span><span class="post__tag">元编程</span><span class="post__tag">进阶</span></div>
       </header>
       <div id="postContent" class="post__body">
 <p><code>@decorator</code> 大概是 Python 里最容易被「会用但说不清」的特性。多数教程停在「接收函数、返回函数」就结束了，可一到真实工程就会撞上：装饰后函数签名变了、装饰类方法报 TypeError、异步协程被包装成协程对象却没被 await、多个装饰器的顺序和想象的不一样。这篇从<strong>运行机制</strong>往下挖，把这些坑一次说透。</p>

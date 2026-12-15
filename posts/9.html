@@ -31,12 +31,22 @@
     <article>
       <header class="post__head">
         <a class="post__back" href="../index.html">返回目录</a>
-        <h1 id="postTitle" class="post__title">用沙箱验证程序：隔离模型、可复制的容器配方与结果判读</h1>
-        <div class="post__meta">
-          <span id="postCategory">技术</span>
-          <time id="postDate" datetime="2026-11-12">2026-11-12</time>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">09</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-11-12">2026-11-12</time>
+            </div>
+            <h1 id="postTitle" class="post__title">用沙箱验证程序</h1>
+            <p id="postSubtitle" class="post__subtitle">隔离模型、可复制的容器配方与结果判读</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">沙箱</span><span class="post__tag">安全</span><span class="post__tag">Docker</span><span class="post__tag">隔离</span><span class="post__tag">seccomp</span><span class="post__tag">程序验证</span></div>
+          </div>
         </div>
-        <div id="postTags" class="post__tags"><span class="post__tag">沙箱</span><span class="post__tag">安全</span><span class="post__tag">Docker</span><span class="post__tag">隔离</span><span class="post__tag">seccomp</span><span class="post__tag">程序验证</span></div>
       </header>
       <div id="postContent" class="post__body">
 <p>「这段代码不知道安不安全，先跑一下看看」——这句话本身就藏着两个问题：<strong>跑在哪里</strong>，以及<strong>看什么才算看懂了</strong>。很多人以为 <code>docker run --network none</code> 就万事大吉，结果容器共享宿主机内核、挂载了 socket、以 root 运行，一旦碰到内核漏洞照样出事。这篇从威胁模型出发，给一份能直接复制的验证配方，再讲清楚结果该怎么判读、以及沙箱能力的天花板在哪。</p>

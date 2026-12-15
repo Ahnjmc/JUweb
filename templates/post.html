@@ -31,12 +31,22 @@
     <article>
       <header class="post__head">
         <a class="post__back" href="../index.html">返回目录</a>
-        <h1 id="postTitle" class="post__title">{{TITLE}}</h1>
-        <div class="post__meta">
-          <span id="postCategory">{{CATEGORY}}</span>
-          <time id="postDate" datetime="{{DATE}}">{{DATE}}</time>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">{{ISSUE}}</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">{{CATEGORY}}</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="{{DATE}}">{{DATE}}</time>
+            </div>
+            <h1 id="postTitle" class="post__title">{{TITLE_MAIN}}</h1>
+            <p id="postSubtitle" class="post__subtitle"{{SUB_HIDDEN}}>{{TITLE_SUB}}</p>
+            <div id="postTags" class="post__tags">{{TAGS}}</div>
+          </div>
         </div>
-        <div id="postTags" class="post__tags">{{TAGS}}</div>
       </header>
       <div id="postContent" class="post__body">{{BODY}}</div>
       <div id="postActions" class="post__actions"></div>

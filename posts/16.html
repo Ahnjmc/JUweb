@@ -31,12 +31,22 @@
     <article>
       <header class="post__head">
         <a class="post__back" href="../index.html">返回目录</a>
-        <h1 id="postTitle" class="post__title">Linux 安装包格式与安装命令速查：Debian、RHEL、Arch 三大系</h1>
-        <div class="post__meta">
-          <span id="postCategory">技术</span>
-          <time id="postDate" datetime="2026-12-09">2026-12-09</time>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">16</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-12-09">2026-12-09</time>
+            </div>
+            <h1 id="postTitle" class="post__title">Linux 安装包格式与安装命令速查</h1>
+            <p id="postSubtitle" class="post__subtitle">Debian、RHEL、Arch 三大系</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">Linux</span><span class="post__tag">包管理</span><span class="post__tag">apt</span><span class="post__tag">dnf</span><span class="post__tag">pacman</span><span class="post__tag">dpkg</span><span class="post__tag">rpm</span><span class="post__tag">ELF</span><span class="post__tag">Debian</span><span class="post__tag">RHEL</span><span class="post__tag">Arch Linux</span><span class="post__tag">速查</span></div>
+          </div>
         </div>
-        <div id="postTags" class="post__tags"><span class="post__tag">Linux</span><span class="post__tag">包管理</span><span class="post__tag">apt</span><span class="post__tag">dnf</span><span class="post__tag">pacman</span><span class="post__tag">dpkg</span><span class="post__tag">rpm</span><span class="post__tag">ELF</span><span class="post__tag">Debian</span><span class="post__tag">RHEL</span><span class="post__tag">Arch Linux</span><span class="post__tag">速查</span></div>
       </header>
       <div id="postContent" class="post__body">
 <p>Linux 没有统一的安装包格式，但现实中真正需要记住的只有三个：<strong><code>.deb</code></strong>（Debian/Ubuntu 系）、<strong><code>.rpm</code></strong>（RHEL/Fedora 系）、<strong><code>.pkg.tar.zst</code></strong>（Arch 系）。这三个覆盖了绝大多数桌面与服务器场景，其余发行版（Alpine、Void、Slackware、Nix、FreeBSD…）用到的格式，要么是这三类的分支变体，要么干脆是跨发行版的通用容器。</p>

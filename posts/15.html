@@ -31,12 +31,22 @@
     <article>
       <header class="post__head">
         <a class="post__back" href="../index.html">返回目录</a>
-        <h1 id="postTitle" class="post__title">Linux 装机后必装清单：四个发行版、三类显卡与开发环境的一次性收尾</h1>
-        <div class="post__meta">
-          <span id="postCategory">技术</span>
-          <time id="postDate" datetime="2026-12-09">2026-12-09</time>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">15</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-12-09">2026-12-09</time>
+            </div>
+            <h1 id="postTitle" class="post__title">Linux 装机后必装清单</h1>
+            <p id="postSubtitle" class="post__subtitle">四个发行版、三类显卡与开发环境的一次性收尾</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">Linux</span><span class="post__tag">Ubuntu</span><span class="post__tag">Debian</span><span class="post__tag">Fedora</span><span class="post__tag">Arch Linux</span><span class="post__tag">系统安装</span><span class="post__tag">显卡驱动</span><span class="post__tag">CUDA</span><span class="post__tag">Docker</span><span class="post__tag">开发环境</span></div>
+          </div>
         </div>
-        <div id="postTags" class="post__tags"><span class="post__tag">Linux</span><span class="post__tag">Ubuntu</span><span class="post__tag">Debian</span><span class="post__tag">Fedora</span><span class="post__tag">Arch Linux</span><span class="post__tag">系统安装</span><span class="post__tag">显卡驱动</span><span class="post__tag">CUDA</span><span class="post__tag">Docker</span><span class="post__tag">开发环境</span></div>
       </header>
       <div id="postContent" class="post__body">
 <p>装完一台新系统，真正耗时的从来不是安装本身，而是<strong>装完之后那一长串没人告诉你的收尾工作</strong>：显卡驱动没装、Secure Boot 把模块拦在门外、<code>fd</code> 命令找不到、Fedora 上 <code>dnf groupinstall</code> 直接报错、容器里看不到 GPU……每一个都能单独耗掉一个周末。</p>

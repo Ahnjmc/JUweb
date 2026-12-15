@@ -31,12 +31,22 @@
     <article>
       <header class="post__head">
         <a class="post__back" href="../index.html">返回目录</a>
-        <h1 id="postTitle" class="post__title">从零到通关：我做的 Python 游戏化学习平台，以及背后的设计取舍</h1>
-        <div class="post__meta">
-          <span id="postCategory">技术</span>
-          <time id="postDate" datetime="2026-11-11">2026-11-11</time>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">06</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-11-11">2026-11-11</time>
+            </div>
+            <h1 id="postTitle" class="post__title">从零到通关</h1>
+            <p id="postSubtitle" class="post__subtitle">我做的 Python 游戏化学习平台，以及背后的设计取舍</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">游戏化学习</span><span class="post__tag">Pyodide</span><span class="post__tag">前端</span><span class="post__tag">项目</span><span class="post__tag">WebAssembly</span></div>
+          </div>
         </div>
-        <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">游戏化学习</span><span class="post__tag">Pyodide</span><span class="post__tag">前端</span><span class="post__tag">项目</span><span class="post__tag">WebAssembly</span></div>
       </header>
       <div id="postContent" class="post__body">
 <p>学编程最大的流失点不在「听不懂」，而在<strong>环境装不起来</strong>和<strong>写完不知道对不对</strong>。我做这个项目的目标很直接：让初学者打开一个网页就能写第一行 Python，并且立刻得到反馈。这篇简要介绍它是什么、为什么这么设计，以及实现过程中真正花时间的几个坑。</p>

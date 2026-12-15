@@ -141,6 +141,18 @@ export function stripHTML(value) {
     .trim();
 }
 
+/**
+ * 把长标题拆成主标题 + 副标题两行：在中英冒号处断开，副标题取后半段。
+ * 找不到合适断点时副标题为空，标题原样作为主标题。构建期与运行时共用，
+ * 保证静态 HTML 与 JS 覆盖后的结构完全一致。
+ */
+export function splitTitle(title) {
+  const text = String(title ?? '').trim();
+  const match = text.match(/^(.{4,}?)\s*[：:]\s*(.+)$/);
+  if (!match) return { main: text, sub: '' };
+  return { main: match[1].trim(), sub: match[2].trim() };
+}
+
 export function readStorage(key, fallback = null) {
   try {
     const value = localStorage.getItem(key);

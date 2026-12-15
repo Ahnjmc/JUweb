@@ -1,4 +1,4 @@
-import { normalizeArticle, parseJSON, stripHTML } from './core.js';
+import { normalizeArticle, parseJSON, stripHTML, splitTitle } from './core.js';
 import { sanitizeHTML } from './sanitize.js';
 import { initTheme, showNotice } from './ui.js';
 import { initControls } from './controls.js';
@@ -23,7 +23,13 @@ function render(article) {
   const description = document.querySelector('meta[name="description"]');
   if (description) description.setAttribute('content', stripHTML(article.excerpt).slice(0, 160));
 
-  document.getElementById('postTitle').textContent = article.title;
+  const { main, sub } = splitTitle(article.title);
+  document.getElementById('postTitle').textContent = main;
+  const subtitle = document.getElementById('postSubtitle');
+  if (subtitle) {
+    subtitle.textContent = sub;
+    subtitle.hidden = !sub;
+  }
   document.getElementById('postCategory').textContent = article.category;
   document.getElementById('postDate').textContent = article.date;
 

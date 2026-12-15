@@ -31,12 +31,22 @@
     <article>
       <header class="post__head">
         <a class="post__back" href="../index.html">返回目录</a>
-        <h1 id="postTitle" class="post__title">用 uv 管理 Python 多环境：从解析原理到 CI 与生产落地</h1>
-        <div class="post__meta">
-          <span id="postCategory">技术</span>
-          <time id="postDate" datetime="2026-11-11">2026-11-11</time>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">07</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-11-11">2026-11-11</time>
+            </div>
+            <h1 id="postTitle" class="post__title">用 uv 管理 Python 多环境</h1>
+            <p id="postSubtitle" class="post__subtitle">从解析原理到 CI 与生产落地</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">uv</span><span class="post__tag">环境配置</span><span class="post__tag">依赖管理</span><span class="post__tag">pyproject.toml</span><span class="post__tag">CI</span></div>
+          </div>
         </div>
-        <div id="postTags" class="post__tags"><span class="post__tag">Python</span><span class="post__tag">uv</span><span class="post__tag">环境配置</span><span class="post__tag">依赖管理</span><span class="post__tag">pyproject.toml</span><span class="post__tag">CI</span></div>
       </header>
       <div id="postContent" class="post__body">
 <p>过去配一套 Python 环境要拼四样东西：<code>pyenv</code> 管解释器、<code>venv</code> 建环境、<code>pip</code> 装包、<code>pip-tools</code> 或 <code>Poetry</code> 锁版本。它们各自有自己的缓存、配置和锁文件格式，拼起来又慢又容易不一致。<strong>uv</strong> 做的事，是把这四层合并成一个有统一数据模型的工具。这篇不谈「快多少倍」，重点讲它的模型、多环境怎么落地，以及从旧工具迁过来会踩什么。</p>

@@ -31,12 +31,22 @@
     <article>
       <header class="post__head">
         <a class="post__back" href="../index.html">返回目录</a>
-        <h1 id="postTitle" class="post__title">像高手一样用基础网络命令：分层排查框架与网络环境判读</h1>
-        <div class="post__meta">
-          <span id="postCategory">技术</span>
-          <time id="postDate" datetime="2026-11-12">2026-11-12</time>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">10</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-11-12">2026-11-12</time>
+            </div>
+            <h1 id="postTitle" class="post__title">像高手一样用基础网络命令</h1>
+            <p id="postSubtitle" class="post__subtitle">分层排查框架与网络环境判读</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">网络</span><span class="post__tag">命令行</span><span class="post__tag">排障</span><span class="post__tag">TCP/IP</span><span class="post__tag">网络诊断</span><span class="post__tag">Windows</span></div>
+          </div>
         </div>
-        <div id="postTags" class="post__tags"><span class="post__tag">网络</span><span class="post__tag">命令行</span><span class="post__tag">排障</span><span class="post__tag">TCP/IP</span><span class="post__tag">网络诊断</span><span class="post__tag">Windows</span></div>
       </header>
       <div id="postContent" class="post__body">
 <p>网络不通时，多数人的做法是随手 <code>ping</code> 一下百度，通了就说「网络没问题」，不通就重启路由器。真正拉开差距的不是记住多少命令，而是脑子里有没有<strong>分层框架</strong>：一次访问要穿过五层，每层有对应的命令与典型故障。定位就是<strong>由近及远，逐层排除</strong>。</p>
