@@ -8,11 +8,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   ITEMS_PER_PAGE, normalizePayload, sanitizeHTMLString, escapeHTML,
-  stripHTML, sortArticles, paginate, totalPages
+  stripHTML, sortArticles, paginate, totalPages, splitTitle
 } from './js/core.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SITE_URL = 'https://drgju.github.io/JUweb/';
+const GITHUB_URL = 'https://github.com/DRGJU';
 const TEMPLATES = path.join(ROOT, 'templates');
 
 function fill(template, values) {
@@ -52,12 +53,28 @@ function renderPagination(current, pages, inPageDir) {
   return links.join('\n        ');
 }
 
+function renderFloatPager(current, pages, inPageDir) {
+  if (pages <= 1) return '';
+  const prev = current > 1
+    ? `<a class="float-pager__arrow" href="${pageHref(current - 1, inPageDir)}" aria-label="上一页">‹</a>`
+    : '<span class="float-pager__arrow is-disabled" aria-hidden="true">‹</span>';
+  const next = current < pages
+    ? `<a class="float-pager__arrow" href="${pageHref(current + 1, inPageDir)}" aria-label="下一页">›</a>`
+    : '<span class="float-pager__arrow is-disabled" aria-hidden="true">›</span>';
+  return `<nav class="float-pager" aria-label="快速翻页">
+      ${prev}
+      <span class="float-pager__count" aria-live="polite">${current} / ${pages}</span>
+      ${next}
+    </nav>`;
+}
+
 function indexValues(template, controlsTemplate, payload, articles, page, inPageDir) {
   const base = inPageDir ? '../' : './';
   const { items } = paginate(articles, page, ITEMS_PER_PAGE);
   return fill(template, {
     BASE: base,
     HOME_HREF: inPageDir ? '../index.html' : 'index.html',
+    GITHUB_URL,
     CANONICAL: inPageDir ? `${SITE_URL}page/${page}.html` : SITE_URL,
     VERSION: payload.version,
     UPDATED_AT: escapeHTML(payload.updatedAt || '日期未提供'),
@@ -65,6 +82,7 @@ function indexValues(template, controlsTemplate, payload, articles, page, inPage
     FIRST_DATE: escapeHTML(articles[articles.length - 1].date),
     ARTICLE_ROWS: items.map((article) => renderRow(article, base)).join('\n        '),
     PAGINATION: renderPagination(page, totalPages(articles.length, ITEMS_PER_PAGE), inPageDir),
+    FLOAT_PAGER: renderFloatPager(page, totalPages(articles.length, ITEMS_PER_PAGE), inPageDir),
     CONTROLS: fill(controlsTemplate, { BASE: base })
   });
 }
@@ -73,13 +91,18 @@ function postPage(template, controlsTemplate, article, payload) {
   const tags = article.tags
     .map((tag) => `<span class="post__tag">${escapeHTML(tag)}</span>`)
     .join('');
+  const { main, sub } = splitTitle(article.title);
   // JSON 中的 "<" 转义，避免提前闭合 script 标签
   const json = JSON.stringify(article).replace(/</g, '\\u003c');
 
   return fill(template, {
     TITLE: escapeHTML(article.title),
+    TITLE_MAIN: escapeHTML(main),
+    TITLE_SUB: escapeHTML(sub),
+    SUB_HIDDEN: sub ? '' : ' hidden',
     DESCRIPTION: escapeHTML(stripHTML(article.excerpt).slice(0, 160)),
     CANONICAL: `${SITE_URL}posts/${article.id}.html`,
+    ISSUE: escapeHTML(String(article.id).padStart(2, '0')),
     DATE: escapeHTML(article.date),
     CATEGORY: escapeHTML(article.category),
     VERSION: payload.version,

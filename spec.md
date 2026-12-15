@@ -23,7 +23,8 @@
 ### 3.1 首页 `index.html`
 
 - 报头：期号与更新日期、主题切换按钮，底部发丝线收口。
-- 首屏（Index posture）：**单栏中轴**（40rem）。账号名 DRGJU + 一句定位陈述；不显示头像、不设数据行与按钮。
+- 首屏（Index posture）：**单栏中轴**（40rem）。账号名 DRGJU 链接到 GitHub 主页（`https://github.com/DRGJU`，`target="_blank"`）+ 一句定位陈述；不显示头像、不设数据行与按钮。
+- 固定快速翻页：`.float-pager` 宽屏固定在右侧留白、垂直居中（竖排 ‹ / 页码 / ›），窄屏横排收在右下回顶按钮上方；圆形箭头、边界页禁用。由 `renderFloatPager()` 构建期生成，路径复用 `pageHref()`；底部分页链接保留。
 - 文章清单（entry）：纯文字三行——日期 → 标题 → 摘要；日期 `YYYY.MM.DD` 等宽、标题整行可点；行间发丝线。缩略图、标签竖排、"读这一篇" 已移除。
 - 归档区：`h2 文章归档` + 篇数，下面是静态文章行。
 - 收尾：单行页脚，主刻线顶边，左「© 年 DRGJU」、右「第 N 期 · 更新 YYYY-MM-DD」；窄屏堆叠。
@@ -34,7 +35,7 @@
 
 - 独立 `title`、`description`、canonical、OG、`article:published_time`。
 - 报头、返回目录链接、大标题、分类与日期、标签、静态消毒后的正文。
-- 标题区与正文同轴居中（标题 `clamp(2rem, 3.2vw + .75rem, 3.25rem)` / 500 / 1.14、底部发丝线；宽屏两端对齐铺满宽轴、窄屏左对齐）；正文收进**居中的 40rem 阅读栏**（17px / 1.8，约 37 个汉字/行）；标题区、代码块与表格共用 `.post` 上的 `--wide-block`，以这条中轴为中心扩展到 `--measure-wide`（1040px），标题不再锁在 640px；每个 `<table>` 由 `sanitizeHTMLString` 包裹 `<div class="table-scroll">` 提供横向滚动，首列固定 8rem。
+- 标题区与正文同轴居中：返回目录 + 期号刻度栏（`5.5rem`）+ 标题区，底部发丝线；标题由 `splitTitle()` 按中英冒号拆成主标题（`--text-display-s` / 500 / `text-wrap: balance`，不用 justify）+ 副标题（`--text-lg` / 400 / `--color-ink-2`），眉标「分类 / 日期」13px muted；无冒号则副标题隐藏。拆分逻辑在 `js/core.js`，构建期与运行时共用。正文收进**居中的 40rem 阅读栏**（17px / 1.8，约 37 个汉字/行）；标题区、代码块与表格共用 `.post` 上的 `--wide-block`，以这条中轴为中心扩展到 `--measure-wide`（1040px）；每个 `<table>` 由 `sanitizeHTMLString` 包裹 `<div class="table-scroll">` 提供横向滚动，首列固定 8rem。
 - 代码块右上角复制按钮由 `js/post.js` 在消毒后运行时注入（button 不在消毒白名单），点击写剪贴板并反馈「已复制」。文章目录从 h2/h3 运行时生成到 `#postToc`，宽屏 `fixed` 于正文栏外左侧、窄屏隐藏，点击平滑滚动 + 滚动高亮。
 - 内嵌 `<script type="application/json" id="post-data">` 供 `post.js` 二次渲染（正文已静态存在，脚本失败也不影响阅读）。
 - 保留 `#postTitle`、`#postCategory`、`#postDate`、`#postTags`、`#postContent`、`#postActions`、`#post-data`、`#notice`、`#year`。

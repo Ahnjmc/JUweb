@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>像高手一样用基础网络命令：分层排查框架与网络环境判读 | DRGJU</title>
+  <meta name="description" content="不止列命令。用「本机配置 → 链路网关 → 路由 → DNS → 传输应用」五层框架串起 ipconfig/ip、ping、tracert、dig、ss、curl，讲清 ICMP 与 TTL 原理、MTU 分片、NAT/CGNAT 识别、延迟抖动丢包判读，附跨平台命令对照与症状速查表。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="像高手一样用基础网络命令：分层排查框架与网络环境判读">
+  <meta property="og:description" content="不止列命令。用「本机配置 → 链路网关 → 路由 → DNS → 传输应用」五层框架串起 ipconfig/ip、ping、tracert、dig、ss、curl，讲清 ICMP 与 TTL 原理、MTU 分片、NAT/CGNAT 识别、延迟抖动丢包判读，附跨平台命令对照与症状速查表。">
+  <meta property="og:url" content="https://drgju.github.io/JUweb/posts/10.html">
+  <meta property="article:published_time" content="2026-11-12">
+  <link rel="canonical" href="https://drgju.github.io/JUweb/posts/10.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script>
+    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    try {
+      var saved = localStorage.getItem('juweb:theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/post.js"></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#postContent">跳到正文</a>
+
+  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+
+  <main class="post">
+    <article>
+      <header class="post__head">
+        <a class="post__back" href="../index.html">返回目录</a>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">10</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-11-12">2026-11-12</time>
+            </div>
+            <h1 id="postTitle" class="post__title">像高手一样用基础网络命令</h1>
+            <p id="postSubtitle" class="post__subtitle">分层排查框架与网络环境判读</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">网络</span><span class="post__tag">命令行</span><span class="post__tag">排障</span><span class="post__tag">TCP/IP</span><span class="post__tag">网络诊断</span><span class="post__tag">Windows</span></div>
+          </div>
+        </div>
+      </header>
+      <div id="postContent" class="post__body">
+<p>网络不通时，多数人的做法是随手 <code>ping</code> 一下百度，通了就说「网络没问题」，不通就重启路由器。真正拉开差距的不是记住多少命令，而是脑子里有没有<strong>分层框架</strong>：一次访问要穿过五层，每层有对应的命令与典型故障。定位就是<strong>由近及远，逐层排除</strong>。</p>
+
+<h2>一、分层排查框架</h2>
+<pre><code>① 本机配置   IP / 掩码 / 网关 / DNS / 网卡状态   ipconfig, ip addr
+② 链路与网关 能不能到隔壁、能不能到网关        ping 网关, arp
+③ 路由与连通 出不出得去、在哪一跳断掉          tracert, pathping, mtr
+④ 名称解析   域名能否变成 IP、被解析到哪       nslookup, dig
+⑤ 传输与应用 端口通不通、TLS 与 HTTP 是否正常   Test-NetConnection, curl -v
+</code></pre>
+<blockquote>核心原则：<strong>先测 IP 再测域名，先测近处再测远处</strong>。直接 ping 域名失败时，你无法区分是「网络断了」还是「DNS 坏了」——用 <code>ping 223.5.5.5</code> 一测就能切开。</blockquote>
+
+<h2>二、第 ① 层：把本机配置看全</h2>
+<pre><code># Windows
+ipconfig /all                        # 完整配置：IP、网关、DNS、DHCP、租约
+Get-NetIPConfiguration -Detailed     # PowerShell，按接口聚合更清晰
+route print                          # 路由表，重点看 0.0.0.0/0 默认路由
+arp -a                               # 邻居表，确认网关 MAC 是否解析到
+
+# Linux / macOS
+ip addr show                         # 地址
+ip route show                        # 路由
+ip neigh show                        # 邻居（替代 arp）
+resolvectl status                    # 当前实际生效的 DNS
+</code></pre>
+<p>这一层要看的不是「有没有 IP」，而是四件事：<strong>是否拿到 169.254.x.x</strong>（APIPA，说明 DHCP 失败）、<strong>默认网关是否存在且可达</strong>、<strong>DNS 指向谁</strong>（公司内网、运营商、还是被改成奇怪的公网地址）、<strong>掩码是否正确</strong>（掩码错会造成本网段都 ping 不通）。另外留意多网卡、VPN、Docker 虚拟网卡带来的多条默认路由——<code>route print</code> 里跃点数（metric）最小的那条才是实际出口。</p>
+
+<h2>三、第 ② ③ 层：ping 与 traceroute 的原理</h2>
+<h3>ping 到底在测什么</h3>
+<p><code>ping</code> 发的是 <strong>ICMP Echo Request</strong>，属于网络层，跟 TCP 端口、HTTP 服务毫无关系。所以：</p>
+<ul>
+  <li><strong>ping 不通 ≠ 网络不通</strong>：很多主机与防火墙主动丢弃 ICMP，但 80/443 服务好好的。反过来，能 ping 通也不代表应用可用。</li>
+  <li><code>ping</code> 的 RTT 是<strong>往返</strong>时延，包含排队与对端处理；别拿它当单向链路质量。</li>
+  <li>「请求超时」和「目标主机不可达」是两回事：后者通常由某台路由器明确回了一个 ICMP 不可达报文，反而说明路径是通的。</li>
+</ul>
+<pre><code>ping -n 20 example.com               # Windows 发 20 个包，看丢包率与抖动
+ping -c 20 example.com               # Linux/macOS
+ping -f -l 1472 example.com          # Windows 不分片探测 MTU
+ping -M do -s 1472 example.com       # Linux 等价写法
+</code></pre>
+<p><strong>MTU 探测</strong>是排查「网页打不开但 ping 正常、小文件能传大文件卡死」的关键。<code>-l 1472</code> 加上 28 字节 IP/ICMP 头正好 1500；若报「需要拆分数据包但设置 DF」，逐步减到能通为止，就能定位 PPPoE、VPN、隧道造成的 MTU 收缩。</p>
+
+<h3>traceroute：TTL 如何画出路径</h3>
+<p>它依次发出 TTL=1、2、3… 的包，每经过一跳路由器 TTL 减到 0，路由器回一个 <strong>ICMP Time Exceeded</strong>，于是我们就知道这一跳是谁。</p>
+<pre><code>tracert example.com        # Windows（默认 ICMP）
+traceroute example.com     # Linux（默认 UDP，可加 -I 用 ICMP、-T 用 TCP）
+pathping example.com       # Windows：先追路径，再对每跳统计丢包
+mtr -rwzc 100 example.com  # Linux：持续采样，最适合抓间歇性丢包
+</code></pre>
+<div class="table-scroll"><table>
+<thead><tr><th>现象</th><th>怎么读</th></tr></thead>
+<tbody>
+<tr><td>中间几跳全是 <code>* * *</code></td><td>该路由器不回 ICMP 超时报文。<strong>只要后面又能出现跳数，就不是故障</strong></td></tr>
+<tr><td>从某一跳开始<strong>持续</strong>全星号到结束</td><td>路径在此处被拦或黑洞路由，故障点大致在这一跳附近</td></tr>
+<tr><td>延迟在某一跳突然增大且不回落</td><td>该链路是瓶颈（后续每跳都会带着这个增量）</td></tr>
+<tr><td>单跳偶发丢包，后续跳正常</td><td>多为该路由器对 ICMP 限速，不代表真实转发丢包</td></tr>
+</tbody>
+</table></div>
+<p>这几条能避开 90% 的误判：<strong>只看趋势，不看单跳</strong>。Windows 的 <code>pathping</code> 会对每跳发多包统计，比 <code>tracert</code> 更适合判断「哪一跳真的在丢包」。</p>
+
+<h2>四、第 ④ 层：DNS 解析链</h2>
+<pre><code>nslookup example.com               # 交互式，Windows 自带
+nslookup -type=MX example.com 8.8.8.8   # 指定记录类型与指定服务器
+dig example.com +trace            # Linux：从根服务器逐级追踪权威解析
+dig +short example.com A          # 只看结果，适合脚本
+ipconfig /flushdns                # 清本机缓存
+Get-DnsClientCache | Select Name,Data   # PowerShell 查看缓存
+</code></pre>
+<p>解析顺序是 <strong>浏览器/系统缓存 → hosts 文件 → 本地递归解析器 → 根/顶级域/权威服务器</strong>。排查时按这条链逐段切：</p>
+<ul>
+  <li><code>dig example.com @8.8.8.8</code> 能解析、本机不能 → 问题在本机配置的解析器或缓存；</li>
+  <li>能解析 IP 但访问错站点 → 检查 <code>hosts</code>、DNS 劫持、CDN 调度；</li>
+  <li>解析结果TTL 很短或频繁变化 → 可能是 DNS 负载均衡，别误判成异常；</li>
+  <li>开了 DoH/DoT 时，系统里看到的 DNS 配置与实际查询出口可能不一致。</li>
+</ul>
+
+<h2>五、第 ⑤ 层：端口、连接与应用</h2>
+<pre><code># Windows
+netstat -ano | findstr :443             # 谁占用了端口；-o 显示 PID
+Get-NetTCPConnection -State Established
+Test-NetConnection example.com -Port 443    # 直接测 TCP 可达性
+Test-NetConnection example.com -TraceRoute  # 带路径的连通性测试
+
+# Linux
+ss -tulpn                                # 监听端口
+ss -tnp state established                # 已建立连接
+
+# 通用：看 HTTP 各阶段耗时
+curl -v -o /dev/null -s -w "dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} first=%{time_starttransfer} total=%{time_total}\n" https://example.com
+</code></pre>
+<p><code>curl -w</code> 这一行是「网站很慢」时最有价值的一条命令：它把总耗时拆成 <strong>DNS / TCP 握手 / TLS 握手 / 首字节 / 总时间</strong>。若 <code>dns</code> 占大头就是解析问题，<code>time_connect</code> 大是网络或链路，<code>time_appconnect</code> 大是 TLS/证书/服务端，<code>time_starttransfer</code> 大则是应用处理慢。<strong>不用抓包就能把「网慢」和「服务慢」分开。</strong></p>
+
+<h2>六、判断自己处在什么网络环境</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>要判断的事</th><th>方法</th></tr></thead>
+<tbody>
+<tr><td>延迟 / 抖动 / 丢包</td><td><code>ping -n 50</code> 看最小/最大/平均与丢包率；抖动 = 最大与平均之差，比单纯平均值更能反映体验</td></tr>
+<tr><td>公网出口 IP</td><td><code>curl ifconfig.me</code> 或 <code>curl -s ipinfo.io/ip</code></td></tr>
+<tr><td>是否 NAT / CGNAT</td><td>对比 <code>ipconfig</code> 里的本机地址与公网出口：本机已是 10/172.16-31/192.168 段说明有 NAT；若运营商侧还有一层 100.64.0.0/10，即 CGNAT，<strong>无法做端口映射</strong></td></tr>
+<tr><td>是否走代理 / VPN</td><td>看默认路由下一跳、<code>netstat</code> 里的本地代理端口、出口 IP 归属地；再对比直连与代理下的 <code>traceroute</code> 首跳</td></tr>
+<tr><td>IPv6 是否可用</td><td><code>ping -6</code> / <code>test-ipv6.com</code>；双栈环境下优先走 IPv6，故障时可能是 v6 单侧异常</td></tr>
+<tr><td>链路瓶颈在哪</td><td><code>pathping</code> / <code>mtr</code> 看延迟突增且持续不回落的那一跳</td></tr>
+<tr><td>MTU 是否被压低</td><td><code>ping -f -l 1472</code> 逐步下调；VPN/PPPoE 常见 1400 以下</td></tr>
+</tbody>
+</table></div>
+
+<h2>七、症状 → 命令速查</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>症状</th><th>先跑什么</th><th>最可能的原因</th></tr></thead>
+<tbody>
+<tr><td>完全上不了网</td><td><code>ipconfig /all</code> → <code>ping 网关</code> → <code>ping 223.5.5.5</code></td><td>DHCP 失败 / 网关不通 / 出口断</td></tr>
+<tr><td>能上 QQ 但打不开网页</td><td><code>nslookup</code> → <code>curl -w</code></td><td>DNS 配置错误或被劫持</td></tr>
+<tr><td>网页慢但 ping 很快</td><td><code>curl -v -w</code> → <code>Test-NetConnection -Port 443</code></td><td>TLS / 服务端 / 应用处理慢</td></tr>
+<tr><td>大文件传不动、小文件正常</td><td><code>ping -f -l 1472</code></td><td>MTU / PMTUD 被 ICMP 过滤</td></tr>
+<tr><td>某个网站打不开，其他正常</td><td><code>dig +trace</code> → <code>tracert</code></td><td>权威 DNS、CDN 调度、互联互通</td></tr>
+<tr><td>时通时断</td><td><code>pathping</code> / <code>mtr -rwzc 100</code></td><td>间歇丢包、链路拥塞、无线干扰</td></tr>
+<tr><td>远程服务连不上</td><td><code>Test-NetConnection -Port</code> → <code>ss -tulpn</code></td><td>防火墙 / 服务未监听 / 安全组</td></tr>
+</tbody>
+</table></div>
+
+<h2>八、跨平台命令对照</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>目的</th><th>Windows</th><th>Linux</th><th>macOS</th></tr></thead>
+<tbody>
+<tr><td>地址配置</td><td><code>ipconfig /all</code></td><td><code>ip addr</code></td><td><code>ifconfig</code> / <code>ipconfig getifaddr en0</code></td></tr>
+<tr><td>路由表</td><td><code>route print</code></td><td><code>ip route</code></td><td><code>netstat -rn</code></td></tr>
+<tr><td>持续 ping</td><td><code>ping -t</code></td><td><code>ping</code>（默认持续）</td><td><code>ping</code></td></tr>
+<tr><td>路径追踪</td><td><code>tracert</code> / <code>pathping</code></td><td><code>traceroute</code> / <code>mtr</code></td><td><code>traceroute</code></td></tr>
+<tr><td>DNS 查询</td><td><code>nslookup</code> / <code>Resolve-DnsName</code></td><td><code>dig</code></td><td><code>dig</code> / <code>dscacheutil</code></td></tr>
+<tr><td>连接与端口</td><td><code>netstat -ano</code></td><td><code>ss -tulpn</code></td><td><code>lsof -i</code> / <code>netstat</code></td></tr>
+<tr><td>清 DNS 缓存</td><td><code>ipconfig /flushdns</code></td><td><code>resolvectl flush-caches</code></td><td><code>dscacheutil -flushcache</code></td></tr>
+</tbody>
+</table></div>
+
+<h2>九、边界与习惯</h2>
+<ul>
+  <li>诊断命令以<strong>只读</strong>为主。<code>ping -f -l 65500</code>、高频 <code>traceroute</code>、压力式扫描都属于对他人网络的侵扰，只在自己拥有或已获授权的环境使用。</li>
+  <li>抓包（Wireshark / tcpdump）会捕获明文凭据与个人信息，留存与转发要谨慎。</li>
+  <li>把每次结果<strong>连同时间戳一起记下来</strong>：间歇性故障靠单次快照永远查不出来。</li>
+  <li>改动前先备份原配置；<code>ipconfig /release</code>、清路由、改 DNS 这类操作要能在一条命令内回滚。</li>
+</ul>
+<p>高手和新手用的往往是同一批命令，差别只在顺序：<strong>先分层定位，再动手；先测 IP 后测域名；先近后远；一次只改一个变量</strong>。把这套框架记住，遇到没见过的网络环境也不会乱。</p></div>
+      <div id="postActions" class="post__actions"></div>
+    </article>
+  </main>
+
+  <p id="notice" class="visually-hidden" role="status"></p>
+
+  <script type="application/json" id="post-data">{"id":10,"title":"像高手一样用基础网络命令：分层排查框架与网络环境判读","excerpt":"不止列命令。用「本机配置 → 链路网关 → 路由 → DNS → 传输应用」五层框架串起 ipconfig/ip、ping、tracert、dig、ss、curl，讲清 ICMP 与 TTL 原理、MTU 分片、NAT/CGNAT 识别、延迟抖动丢包判读，附跨平台命令对照与症状速查表。","date":"2026-11-12","category":"技术","tags":["网络","命令行","排障","TCP/IP","网络诊断","Windows"],"cover":{"src":"https://images.pexels.com/photos/38173519/pexels-photo-38173519.jpeg?auto=compress&cs=tinysrgb&w=1280","alt":"蓝天下的现代建筑与清晰结构层次"},"content":"\n\u003cp>网络不通时，多数人的做法是随手 \u003ccode>ping\u003c/code> 一下百度，通了就说「网络没问题」，不通就重启路由器。真正拉开差距的不是记住多少命令，而是脑子里有没有\u003cstrong>分层框架\u003c/strong>：一次访问要穿过五层，每层有对应的命令与典型故障。定位就是\u003cstrong>由近及远，逐层排除\u003c/strong>。\u003c/p>\n\n\u003ch2>一、分层排查框架\u003c/h2>\n\u003cpre>\u003ccode>① 本机配置   IP / 掩码 / 网关 / DNS / 网卡状态   ipconfig, ip addr\n② 链路与网关 能不能到隔壁、能不能到网关        ping 网关, arp\n③ 路由与连通 出不出得去、在哪一跳断掉          tracert, pathping, mtr\n④ 名称解析   域名能否变成 IP、被解析到哪       nslookup, dig\n⑤ 传输与应用 端口通不通、TLS 与 HTTP 是否正常   Test-NetConnection, curl -v\n\u003c/code>\u003c/pre>\n\u003cblockquote>核心原则：\u003cstrong>先测 IP 再测域名，先测近处再测远处\u003c/strong>。直接 ping 域名失败时，你无法区分是「网络断了」还是「DNS 坏了」——用 \u003ccode>ping 223.5.5.5\u003c/code> 一测就能切开。\u003c/blockquote>\n\n\u003ch2>二、第 ① 层：把本机配置看全\u003c/h2>\n\u003cpre>\u003ccode># Windows\nipconfig /all                        # 完整配置：IP、网关、DNS、DHCP、租约\nGet-NetIPConfiguration -Detailed     # PowerShell，按接口聚合更清晰\nroute print                          # 路由表，重点看 0.0.0.0/0 默认路由\narp -a                               # 邻居表，确认网关 MAC 是否解析到\n\n# Linux / macOS\nip addr show                         # 地址\nip route show                        # 路由\nip neigh show                        # 邻居（替代 arp）\nresolvectl status                    # 当前实际生效的 DNS\n\u003c/code>\u003c/pre>\n\u003cp>这一层要看的不是「有没有 IP」，而是四件事：\u003cstrong>是否拿到 169.254.x.x\u003c/strong>（APIPA，说明 DHCP 失败）、\u003cstrong>默认网关是否存在且可达\u003c/strong>、\u003cstrong>DNS 指向谁\u003c/strong>（公司内网、运营商、还是被改成奇怪的公网地址）、\u003cstrong>掩码是否正确\u003c/strong>（掩码错会造成本网段都 ping 不通）。另外留意多网卡、VPN、Docker 虚拟网卡带来的多条默认路由——\u003ccode>route print\u003c/code> 里跃点数（metric）最小的那条才是实际出口。\u003c/p>\n\n\u003ch2>三、第 ② ③ 层：ping 与 traceroute 的原理\u003c/h2>\n\u003ch3>ping 到底在测什么\u003c/h3>\n\u003cp>\u003ccode>ping\u003c/code> 发的是 \u003cstrong>ICMP Echo Request\u003c/strong>，属于网络层，跟 TCP 端口、HTTP 服务毫无关系。所以：\u003c/p>\n\u003cul>\n  \u003cli>\u003cstrong>ping 不通 ≠ 网络不通\u003c/strong>：很多主机与防火墙主动丢弃 ICMP，但 80/443 服务好好的。反过来，能 ping 通也不代表应用可用。\u003c/li>\n  \u003cli>\u003ccode>ping\u003c/code> 的 RTT 是\u003cstrong>往返\u003c/strong>时延，包含排队与对端处理；别拿它当单向链路质量。\u003c/li>\n  \u003cli>「请求超时」和「目标主机不可达」是两回事：后者通常由某台路由器明确回了一个 ICMP 不可达报文，反而说明路径是通的。\u003c/li>\n\u003c/ul>\n\u003cpre>\u003ccode>ping -n 20 example.com               # Windows 发 20 个包，看丢包率与抖动\nping -c 20 example.com               # Linux/macOS\nping -f -l 1472 example.com          # Windows 不分片探测 MTU\nping -M do -s 1472 example.com       # Linux 等价写法\n\u003c/code>\u003c/pre>\n\u003cp>\u003cstrong>MTU 探测\u003c/strong>是排查「网页打不开但 ping 正常、小文件能传大文件卡死」的关键。\u003ccode>-l 1472\u003c/code> 加上 28 字节 IP/ICMP 头正好 1500；若报「需要拆分数据包但设置 DF」，逐步减到能通为止，就能定位 PPPoE、VPN、隧道造成的 MTU 收缩。\u003c/p>\n\n\u003ch3>traceroute：TTL 如何画出路径\u003c/h3>\n\u003cp>它依次发出 TTL=1、2、3… 的包，每经过一跳路由器 TTL 减到 0，路由器回一个 \u003cstrong>ICMP Time Exceeded\u003c/strong>，于是我们就知道这一跳是谁。\u003c/p>\n\u003cpre>\u003ccode>tracert example.com        # Windows（默认 ICMP）\ntraceroute example.com     # Linux（默认 UDP，可加 -I 用 ICMP、-T 用 TCP）\npathping example.com       # Windows：先追路径，再对每跳统计丢包\nmtr -rwzc 100 example.com  # Linux：持续采样，最适合抓间歇性丢包\n\u003c/code>\u003c/pre>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>现象\u003c/th>\u003cth>怎么读\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>中间几跳全是 \u003ccode>* * *\u003c/code>\u003c/td>\u003ctd>该路由器不回 ICMP 超时报文。\u003cstrong>只要后面又能出现跳数，就不是故障\u003c/strong>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>从某一跳开始\u003cstrong>持续\u003c/strong>全星号到结束\u003c/td>\u003ctd>路径在此处被拦或黑洞路由，故障点大致在这一跳附近\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>延迟在某一跳突然增大且不回落\u003c/td>\u003ctd>该链路是瓶颈（后续每跳都会带着这个增量）\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>单跳偶发丢包，后续跳正常\u003c/td>\u003ctd>多为该路由器对 ICMP 限速，不代表真实转发丢包\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>这几条能避开 90% 的误判：\u003cstrong>只看趋势，不看单跳\u003c/strong>。Windows 的 \u003ccode>pathping\u003c/code> 会对每跳发多包统计，比 \u003ccode>tracert\u003c/code> 更适合判断「哪一跳真的在丢包」。\u003c/p>\n\n\u003ch2>四、第 ④ 层：DNS 解析链\u003c/h2>\n\u003cpre>\u003ccode>nslookup example.com               # 交互式，Windows 自带\nnslookup -type=MX example.com 8.8.8.8   # 指定记录类型与指定服务器\ndig example.com +trace            # Linux：从根服务器逐级追踪权威解析\ndig +short example.com A          # 只看结果，适合脚本\nipconfig /flushdns                # 清本机缓存\nGet-DnsClientCache | Select Name,Data   # PowerShell 查看缓存\n\u003c/code>\u003c/pre>\n\u003cp>解析顺序是 \u003cstrong>浏览器/系统缓存 → hosts 文件 → 本地递归解析器 → 根/顶级域/权威服务器\u003c/strong>。排查时按这条链逐段切：\u003c/p>\n\u003cul>\n  \u003cli>\u003ccode>dig example.com @8.8.8.8\u003c/code> 能解析、本机不能 → 问题在本机配置的解析器或缓存；\u003c/li>\n  \u003cli>能解析 IP 但访问错站点 → 检查 \u003ccode>hosts\u003c/code>、DNS 劫持、CDN 调度；\u003c/li>\n  \u003cli>解析结果TTL 很短或频繁变化 → 可能是 DNS 负载均衡，别误判成异常；\u003c/li>\n  \u003cli>开了 DoH/DoT 时，系统里看到的 DNS 配置与实际查询出口可能不一致。\u003c/li>\n\u003c/ul>\n\n\u003ch2>五、第 ⑤ 层：端口、连接与应用\u003c/h2>\n\u003cpre>\u003ccode># Windows\nnetstat -ano | findstr :443             # 谁占用了端口；-o 显示 PID\nGet-NetTCPConnection -State Established\nTest-NetConnection example.com -Port 443    # 直接测 TCP 可达性\nTest-NetConnection example.com -TraceRoute  # 带路径的连通性测试\n\n# Linux\nss -tulpn                                # 监听端口\nss -tnp state established                # 已建立连接\n\n# 通用：看 HTTP 各阶段耗时\ncurl -v -o /dev/null -s -w \"dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} first=%{time_starttransfer} total=%{time_total}\\n\" https://example.com\n\u003c/code>\u003c/pre>\n\u003cp>\u003ccode>curl -w\u003c/code> 这一行是「网站很慢」时最有价值的一条命令：它把总耗时拆成 \u003cstrong>DNS / TCP 握手 / TLS 握手 / 首字节 / 总时间\u003c/strong>。若 \u003ccode>dns\u003c/code> 占大头就是解析问题，\u003ccode>time_connect\u003c/code> 大是网络或链路，\u003ccode>time_appconnect\u003c/code> 大是 TLS/证书/服务端，\u003ccode>time_starttransfer\u003c/code> 大则是应用处理慢。\u003cstrong>不用抓包就能把「网慢」和「服务慢」分开。\u003c/strong>\u003c/p>\n\n\u003ch2>六、判断自己处在什么网络环境\u003c/h2>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>要判断的事\u003c/th>\u003cth>方法\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>延迟 / 抖动 / 丢包\u003c/td>\u003ctd>\u003ccode>ping -n 50\u003c/code> 看最小/最大/平均与丢包率；抖动 = 最大与平均之差，比单纯平均值更能反映体验\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>公网出口 IP\u003c/td>\u003ctd>\u003ccode>curl ifconfig.me\u003c/code> 或 \u003ccode>curl -s ipinfo.io/ip\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>是否 NAT / CGNAT\u003c/td>\u003ctd>对比 \u003ccode>ipconfig\u003c/code> 里的本机地址与公网出口：本机已是 10/172.16-31/192.168 段说明有 NAT；若运营商侧还有一层 100.64.0.0/10，即 CGNAT，\u003cstrong>无法做端口映射\u003c/strong>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>是否走代理 / VPN\u003c/td>\u003ctd>看默认路由下一跳、\u003ccode>netstat\u003c/code> 里的本地代理端口、出口 IP 归属地；再对比直连与代理下的 \u003ccode>traceroute\u003c/code> 首跳\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>IPv6 是否可用\u003c/td>\u003ctd>\u003ccode>ping -6\u003c/code> / \u003ccode>test-ipv6.com\u003c/code>；双栈环境下优先走 IPv6，故障时可能是 v6 单侧异常\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>链路瓶颈在哪\u003c/td>\u003ctd>\u003ccode>pathping\u003c/code> / \u003ccode>mtr\u003c/code> 看延迟突增且持续不回落的那一跳\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>MTU 是否被压低\u003c/td>\u003ctd>\u003ccode>ping -f -l 1472\u003c/code> 逐步下调；VPN/PPPoE 常见 1400 以下\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>七、症状 → 命令速查\u003c/h2>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>症状\u003c/th>\u003cth>先跑什么\u003c/th>\u003cth>最可能的原因\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>完全上不了网\u003c/td>\u003ctd>\u003ccode>ipconfig /all\u003c/code> → \u003ccode>ping 网关\u003c/code> → \u003ccode>ping 223.5.5.5\u003c/code>\u003c/td>\u003ctd>DHCP 失败 / 网关不通 / 出口断\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>能上 QQ 但打不开网页\u003c/td>\u003ctd>\u003ccode>nslookup\u003c/code> → \u003ccode>curl -w\u003c/code>\u003c/td>\u003ctd>DNS 配置错误或被劫持\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>网页慢但 ping 很快\u003c/td>\u003ctd>\u003ccode>curl -v -w\u003c/code> → \u003ccode>Test-NetConnection -Port 443\u003c/code>\u003c/td>\u003ctd>TLS / 服务端 / 应用处理慢\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>大文件传不动、小文件正常\u003c/td>\u003ctd>\u003ccode>ping -f -l 1472\u003c/code>\u003c/td>\u003ctd>MTU / PMTUD 被 ICMP 过滤\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>某个网站打不开，其他正常\u003c/td>\u003ctd>\u003ccode>dig +trace\u003c/code> → \u003ccode>tracert\u003c/code>\u003c/td>\u003ctd>权威 DNS、CDN 调度、互联互通\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>时通时断\u003c/td>\u003ctd>\u003ccode>pathping\u003c/code> / \u003ccode>mtr -rwzc 100\u003c/code>\u003c/td>\u003ctd>间歇丢包、链路拥塞、无线干扰\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>远程服务连不上\u003c/td>\u003ctd>\u003ccode>Test-NetConnection -Port\u003c/code> → \u003ccode>ss -tulpn\u003c/code>\u003c/td>\u003ctd>防火墙 / 服务未监听 / 安全组\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>八、跨平台命令对照\u003c/h2>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>目的\u003c/th>\u003cth>Windows\u003c/th>\u003cth>Linux\u003c/th>\u003cth>macOS\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>地址配置\u003c/td>\u003ctd>\u003ccode>ipconfig /all\u003c/code>\u003c/td>\u003ctd>\u003ccode>ip addr\u003c/code>\u003c/td>\u003ctd>\u003ccode>ifconfig\u003c/code> / \u003ccode>ipconfig getifaddr en0\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>路由表\u003c/td>\u003ctd>\u003ccode>route print\u003c/code>\u003c/td>\u003ctd>\u003ccode>ip route\u003c/code>\u003c/td>\u003ctd>\u003ccode>netstat -rn\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>持续 ping\u003c/td>\u003ctd>\u003ccode>ping -t\u003c/code>\u003c/td>\u003ctd>\u003ccode>ping\u003c/code>（默认持续）\u003c/td>\u003ctd>\u003ccode>ping\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>路径追踪\u003c/td>\u003ctd>\u003ccode>tracert\u003c/code> / \u003ccode>pathping\u003c/code>\u003c/td>\u003ctd>\u003ccode>traceroute\u003c/code> / \u003ccode>mtr\u003c/code>\u003c/td>\u003ctd>\u003ccode>traceroute\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>DNS 查询\u003c/td>\u003ctd>\u003ccode>nslookup\u003c/code> / \u003ccode>Resolve-DnsName\u003c/code>\u003c/td>\u003ctd>\u003ccode>dig\u003c/code>\u003c/td>\u003ctd>\u003ccode>dig\u003c/code> / \u003ccode>dscacheutil\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>连接与端口\u003c/td>\u003ctd>\u003ccode>netstat -ano\u003c/code>\u003c/td>\u003ctd>\u003ccode>ss -tulpn\u003c/code>\u003c/td>\u003ctd>\u003ccode>lsof -i\u003c/code> / \u003ccode>netstat\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>清 DNS 缓存\u003c/td>\u003ctd>\u003ccode>ipconfig /flushdns\u003c/code>\u003c/td>\u003ctd>\u003ccode>resolvectl flush-caches\u003c/code>\u003c/td>\u003ctd>\u003ccode>dscacheutil -flushcache\u003c/code>\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>九、边界与习惯\u003c/h2>\n\u003cul>\n  \u003cli>诊断命令以\u003cstrong>只读\u003c/strong>为主。\u003ccode>ping -f -l 65500\u003c/code>、高频 \u003ccode>traceroute\u003c/code>、压力式扫描都属于对他人网络的侵扰，只在自己拥有或已获授权的环境使用。\u003c/li>\n  \u003cli>抓包（Wireshark / tcpdump）会捕获明文凭据与个人信息，留存与转发要谨慎。\u003c/li>\n  \u003cli>把每次结果\u003cstrong>连同时间戳一起记下来\u003c/strong>：间歇性故障靠单次快照永远查不出来。\u003c/li>\n  \u003cli>改动前先备份原配置；\u003ccode>ipconfig /release\u003c/code>、清路由、改 DNS 这类操作要能在一条命令内回滚。\u003c/li>\n\u003c/ul>\n\u003cp>高手和新手用的往往是同一批命令，差别只在顺序：\u003cstrong>先分层定位，再动手；先测 IP 后测域名；先近后远；一次只改一个变量\u003c/strong>。把这套框架记住，遇到没见过的网络环境也不会乱。\u003c/p>"}</script>
+  <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
+  <button id="musicToggle" class="float-btn float-btn--music" type="button"
+          aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9.5 7.5 17 12l-7.5 4.5Z"/>
+    </svg>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M9.5 7.5v9M14.5 7.5v9"/>
+    </svg>
+  </button>
+  <audio id="bgMusic" src="../media/bgyy.mp3" loop preload="none"></audio>
+</div>
+
+<button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
+  </svg>
+</button>
+
+</body>
+</html>
