@@ -25,6 +25,13 @@
 <body>
   <a class="visually-hidden" href="#postContent">跳到正文</a>
 
+  <button id="tocToggle" class="toc-toggle" type="button"
+          aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
+    </svg>
+  </button>
+  <div id="tocBackdrop" class="toc-backdrop" hidden></div>
   <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
 
   <main class="post">

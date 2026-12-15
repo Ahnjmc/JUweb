@@ -39,9 +39,14 @@
       <section id="articles" class="archive" aria-labelledby="listTitle">
         <div class="archive__head">
           <h2 id="listTitle">文章归档</h2>
-          <span id="articleCount" class="archive__count">共 16 篇</span>
+          <span id="articleCount" class="archive__count">共 17 篇</span>
         </div>
         <div id="articleList"><article class="entry">
+          <time class="entry__date" datetime="2026-12-15">2026.12.15</time>
+          <h3 class="entry__title"><a href="./posts/17.html">Linux 管道符、重定向、变量与常用命令速查：从单条命令到文本流水线</a></h3>
+          <p class="entry__excerpt">以管道符、重定向、变量、常用命令四条主线，讲清进程的三个流、管道与重定向的分工、stderr 的坑、变量的引号与参数展开，最后用高频 IP 统计、批量改名与报告生成三条真实流水线把四者串起来。</p>
+        </article>
+        <article class="entry">
           <time class="entry__date" datetime="2026-12-09">2026.12.09</time>
           <h3 class="entry__title"><a href="./posts/16.html">Linux 安装包格式与安装命令速查：Debian、RHEL、Arch 三大系</a></h3>
           <p class="entry__excerpt">以 Debian（.deb）、RHEL（.rpm）、Arch（.pkg.tar.zst）三大系为主线，讲清每一系的工具分层、仓库机制、依赖模型、元数据规范、签名验证、升降级与排障手法，附不安装即解包的实用技巧、三大系命令对照与其他发行版速查表。</p>
@@ -70,11 +75,6 @@
           <time class="entry__date" datetime="2026-11-12">2026.11.12</time>
           <h3 class="entry__title"><a href="./posts/11.html">WinPE 与优启通系统盘完全指南：启动原理、制作、命令行部署与应急维护</a></h3>
           <p class="entry__excerpt">不止于「点下一步」。从 UEFI/Legacy 启动链与 FAT32 4GB 限制讲起，给出可复制的 diskpart + DISM + bcdboot 部署流程、驱动注入、进入 PE 后的标准作业顺序、排障对照表，以及 Ventoy、定制 boot.wim、PXE 批量部署的进阶路线。</p>
-        </article>
-        <article class="entry">
-          <time class="entry__date" datetime="2026-11-12">2026.11.12</time>
-          <h3 class="entry__title"><a href="./posts/10.html">像高手一样用基础网络命令：分层排查框架与网络环境判读</a></h3>
-          <p class="entry__excerpt">不止列命令。用「本机配置 → 链路网关 → 路由 → DNS → 传输应用」五层框架串起 ipconfig/ip、ping、tracert、dig、ss、curl，讲清 ICMP 与 TTL 原理、MTU 分片、NAT/CGNAT 识别、延迟抖动丢包判读，附跨平台命令对照与症状速查表。</p>
         </article></div>
         <nav id="pagination" class="pagination" aria-label="文章分页"><a href="index.html" aria-current="page">第 1 页</a>
         <a href="page/2.html">第 2 页</a>

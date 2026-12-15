@@ -36,7 +36,7 @@
 - 独立 `title`、`description`、canonical、OG、`article:published_time`。
 - 报头、返回目录链接、大标题、分类与日期、标签、静态消毒后的正文。
 - 标题区与正文同轴居中：返回目录 + 期号刻度栏（`5.5rem`）+ 标题区，底部发丝线；标题由 `splitTitle()` 按中英冒号拆成主标题（`--text-display-s` / 500 / `text-wrap: balance`，不用 justify）+ 副标题（`--text-lg` / 400 / `--color-ink-2`），眉标「分类 / 日期」13px muted；无冒号则副标题隐藏。拆分逻辑在 `js/core.js`，构建期与运行时共用。正文收进**居中的 40rem 阅读栏**（17px / 1.8，约 37 个汉字/行）；标题区、代码块与表格共用 `.post` 上的 `--wide-block`，以这条中轴为中心扩展到 `--measure-wide`（1040px）；每个 `<table>` 由 `sanitizeHTMLString` 包裹 `<div class="table-scroll">` 提供横向滚动，首列固定 8rem。
-- 代码块右上角复制按钮由 `js/post.js` 在消毒后运行时注入（button 不在消毒白名单），点击写剪贴板并反馈「已复制」。文章目录从 h2/h3 运行时生成到 `#postToc`，宽屏 `fixed` 于正文栏外左侧、窄屏隐藏，点击平滑滚动 + 滚动高亮。
+- 代码块右上角复制按钮由 `js/post.js` 在消毒后运行时注入（button 不在消毒白名单），点击写剪贴板并反馈「已复制」。文章目录从 h2/h3 运行时生成到 `#postToc`，宽屏（≥87.5rem）`fixed` 于正文栏外左侧常驻；中小屏为右下角悬浮按钮 `#tocToggle` + 点击弹出面板（回顶按钮上方，点条目/遮罩/ESC 收起），全宽度可用，点击平滑滚动 + 滚动高亮。
 - 内嵌 `<script type="application/json" id="post-data">` 供 `post.js` 二次渲染（正文已静态存在，脚本失败也不影响阅读）。
 - 保留 `#postTitle`、`#postCategory`、`#postDate`、`#postTags`、`#postContent`、`#postActions`、`#post-data`、`#notice`、`#year`。
 

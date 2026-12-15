@@ -39,9 +39,14 @@
       <section id="articles" class="archive" aria-labelledby="listTitle">
         <div class="archive__head">
           <h2 id="listTitle">文章归档</h2>
-          <span id="articleCount" class="archive__count">共 16 篇</span>
+          <span id="articleCount" class="archive__count">共 17 篇</span>
         </div>
         <div id="articleList"><article class="entry">
+          <time class="entry__date" datetime="2026-11-12">2026.11.12</time>
+          <h3 class="entry__title"><a href="../posts/10.html">像高手一样用基础网络命令：分层排查框架与网络环境判读</a></h3>
+          <p class="entry__excerpt">不止列命令。用「本机配置 → 链路网关 → 路由 → DNS → 传输应用」五层框架串起 ipconfig/ip、ping、tracert、dig、ss、curl，讲清 ICMP 与 TTL 原理、MTU 分片、NAT/CGNAT 识别、延迟抖动丢包判读，附跨平台命令对照与症状速查表。</p>
+        </article>
+        <article class="entry">
           <time class="entry__date" datetime="2026-11-12">2026.11.12</time>
           <h3 class="entry__title"><a href="../posts/9.html">用沙箱验证程序：隔离模型、可复制的容器配方与结果判读</a></h3>
           <p class="entry__excerpt">不只是 docker run --network none。从威胁模型与隔离层次对比讲起，给出一份带 cap-drop、只读根文件系统、资源限额的完整验证配方，讲清如何观察文件/网络/系统调用变化、怎样设计判定标准，以及容器不是安全边界这一关键局限。</p>
@@ -70,11 +75,6 @@
           <time class="entry__date" datetime="2024-01-04">2024.01.04</time>
           <h3 class="entry__title"><a href="../posts/4.html">Python 使用 boto3 模块操作 DynamoDB 和 S3</a></h3>
           <p class="entry__excerpt">boto3 是 AWS 的官方 Python SDK，用于与 AWS 服务进行交互。本文将介绍如何使用 boto3 模块操作 DynamoDB 和 S3 这两个常用的 AWS 服务，包括基本的 CRUD 操作和常见的使用场景。</p>
-        </article>
-        <article class="entry">
-          <time class="entry__date" datetime="2024-01-03">2024.01.03</time>
-          <h3 class="entry__title"><a href="../posts/3.html">Python 各数据类型的高效方法、技巧与魔法</a></h3>
-          <p class="entry__excerpt">Python 提供了丰富的数据类型，每种类型都有其独特的方法和技巧。本文将深入探讨 Python 中常用数据类型的高效使用方法、实用技巧和一些令人惊叹的&quot;魔法&quot;操作，帮助你充分发挥每种数据类型的潜力。</p>
         </article></div>
         <nav id="pagination" class="pagination" aria-label="文章分页"><a href="../index.html">上一页</a>
         <a href="../index.html">第 1 页</a>

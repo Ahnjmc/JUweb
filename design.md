@@ -49,7 +49,7 @@
 - **正文不含图片**：`core.js` 的 `extractCover()` 在构建期剥离题图；渲染层不再输出图片。
 - **正文字号 17px / 1.8**（`.post__body`），表内英文/代码约 13.8px，代码块 `0.8625rem` / 1.7，避免命令串过小。
 - **代码块复制按钮**：`post.js` 在消毒后的 DOM 上给每个 `<pre>` 包一层 `.code-block` 并注入一枚复制按钮（button 不在消毒白名单内，因此只在运行时增强）。点击写剪贴板，反馈「已复制 / 复制失败」1.8s 后复原；`aria-label="复制代码"`。按钮定位在代码块右上角，深浅主题均可辨。
-- **文章目录**：`post.js` 从正文 h2/h3 生成目录注入 `#postToc`，宽屏（≥87.5rem）`position: fixed` 固定在正文栏外左侧留白，窄屏隐藏。点击 `scrollIntoView` 平滑滚动（reduced-motion 下瞬时）并更新 hash，滚动时高亮当前章节。
+- **文章目录**：`post.js` 从正文 h2/h3 生成目录注入 `#postToc`，一份 DOM 两种形态——宽屏（≥87.5rem）`position: fixed` 固定在正文栏外左侧留白常驻；中小屏改为右下角弹出面板（默认 `visibility: hidden` + 位移），由悬浮按钮 `#tocToggle`（固定在回顶按钮上方）切换 `.is-open` 显示，配透明遮罩 `#tocBackdrop`，点目录项 / 遮罩 / ESC 收起。点击 `scrollIntoView` 平滑滚动（reduced-motion 下瞬时）并更新 hash，滚动时高亮当前章节；中小屏点完条目自动收起避免遮挡正文。两形态共用同一份链接与高亮逻辑。
 - 窄屏时正文自然占满容器；正文行高 1.8。
 
 ## 代码块

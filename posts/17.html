@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux 管道符、重定向、变量与常用命令速查：从单条命令到文本流水线 | DRGJU</title>
+  <meta name="description" content="以管道符、重定向、变量、常用命令四条主线，讲清进程的三个流、管道与重定向的分工、stderr 的坑、变量的引号与参数展开，最后用高频 IP 统计、批量改名与报告生成三条真实流水线把四者串起来。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Linux 管道符、重定向、变量与常用命令速查：从单条命令到文本流水线">
+  <meta property="og:description" content="以管道符、重定向、变量、常用命令四条主线，讲清进程的三个流、管道与重定向的分工、stderr 的坑、变量的引号与参数展开，最后用高频 IP 统计、批量改名与报告生成三条真实流水线把四者串起来。">
+  <meta property="og:url" content="https://drgju.github.io/JUweb/posts/17.html">
+  <meta property="article:published_time" content="2026-12-15">
+  <link rel="canonical" href="https://drgju.github.io/JUweb/posts/17.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script>
+    // 样式生效前恢复上次选择的主题，避免闪烁；默认深色
+    try {
+      var saved = localStorage.getItem('juweb:theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/post.js"></script>
+</head>
+<body>
+  <a class="visually-hidden" href="#postContent">跳到正文</a>
+
+  <button id="tocToggle" class="toc-toggle" type="button"
+          aria-label="打开文章目录" aria-expanded="false" aria-controls="postToc" title="文章目录">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
+    </svg>
+  </button>
+  <div id="tocBackdrop" class="toc-backdrop" hidden></div>
+  <nav id="postToc" class="post-toc" aria-label="文章目录"></nav>
+
+  <main class="post">
+    <article>
+      <header class="post__head">
+        <a class="post__back" href="../index.html">返回目录</a>
+        <div class="post__head-grid">
+          <div class="post__issue" aria-hidden="true">
+            <span class="post__issue-num">17</span>
+            <span class="post__issue-label">期</span>
+          </div>
+          <div class="post__headline">
+            <div class="post__eyebrow">
+              <span id="postCategory">技术</span>
+              <span class="post__eyebrow-sep">/</span>
+              <time id="postDate" datetime="2026-12-15">2026-12-15</time>
+            </div>
+            <h1 id="postTitle" class="post__title">Linux 管道符、重定向、变量与常用命令速查</h1>
+            <p id="postSubtitle" class="post__subtitle">从单条命令到文本流水线</p>
+            <div id="postTags" class="post__tags"><span class="post__tag">Linux</span><span class="post__tag">Shell</span><span class="post__tag">管道符</span><span class="post__tag">重定向</span><span class="post__tag">变量</span><span class="post__tag">grep</span><span class="post__tag">awk</span><span class="post__tag">sed</span><span class="post__tag">命令行</span><span class="post__tag">速查</span></div>
+          </div>
+        </div>
+      </header>
+      <div id="postContent" class="post__body">
+<p>很多人会背 <code>grep</code>、<code>sed</code>、<code>awk</code>，但真正让命令行变得高效的，不是记住多少条命令，而是理解四件事如何咬合在一起：<strong>管道符</strong>把命令串成流水线，<strong>重定向</strong>改变数据的入口与出口，<strong>变量</strong>让命令带上可变的参数，<strong>常用命令</strong>则是流水线上的一个个工位。</p>
+<p>这篇不堆砌命令清单，而是先建立"进程有三个流、命令之间用文本通信"的心智模型，再逐一讲透管道、重定向、变量，最后用几条真实流水线把它们串起来。每张表、每段代码都可以直接复制改造。</p>
+
+<h2>一、先建立心智模型：进程的三个流</h2>
+
+<h3>1.1 stdin / stdout / stderr 与文件描述符</h3>
+<p>Linux 里每个进程启动时都会拿到三个默认的"数据通道"，内核用整数编号它们，这就是文件描述符（file descriptor，简称 fd）：</p>
+<div class="table-scroll"><table>
+<thead><tr><th>名称</th><th>英文名</th><th>fd</th><th>默认指向</th><th>典型用途</th></tr></thead>
+<tbody>
+<tr><td>标准输入</td><td>stdin</td><td><code>0</code></td><td>键盘</td><td>读取命令的输入</td></tr>
+<tr><td>标准输出</td><td>stdout</td><td><code>1</code></td><td>屏幕</td><td>正常的输出结果</td></tr>
+<tr><td>标准错误</td><td>stderr</td><td><code>2</code></td><td>屏幕</td><td>报错与诊断信息</td></tr>
+</tbody>
+</table></div>
+<p>关键认知：<strong>"重定向"本质上就是把某个 fd 从默认设备改指向一个文件；"管道"就是把一个进程的 stdout 接到另一个进程的 stdin。</strong>理解了这一点，后面所有符号都只是这两个动作的简写。</p>
+
+<h3>1.2 命令之间的"接口"是文本</h3>
+<p>Unix 哲学的核心约定是：每个程序只做好一件事，用<strong>纯文本</strong>作为通用接口。文本能被任何工具读取，于是命令可以像乐高一样拼接。管道符 <code>|</code> 就是这条拼装线。</p>
+
+<h2>二、管道符 |：把上一条的输出喂给下一条</h2>
+
+<h3>2.1 基本语法与数据流</h3>
+<p>管道符 <code>|</code> 把左边命令的 stdout 作为右边命令的 stdin。它不传参数、只传字节流：</p>
+<pre><code># 列出当前目录文件，从中筛选含 ".log" 的行
+ls -l | grep ".log"
+
+# 多级管道：找进程 → 筛选 nginx → 统计行数
+ps aux | grep nginx | wc -l
+
+# 管道可以很长，每一级都在处理上一级的输出
+cat access.log | awk '{print $1}' | sort | uniq -c | sort -nr | head -20</code></pre>
+<p>注意管道是<strong>并行</strong>执行的：所有命令几乎同时启动，数据像水流一样实时穿过，而不是等上一条完全跑完。这也是管道处理大文件时内存友好的原因。</p>
+
+<h3>2.2 管道与重定向的分工</h3>
+<p>两者都在"改数据去向"，但方向不同，容易混。记住一句：<strong>管道接的是"另一个命令"，重定向接的是"文件"。</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>需求</th><th>写法</th><th>类别</th></tr></thead>
+<tbody>
+<tr><td>把查找结果交给另一条命令继续处理</td><td><code>find . -name "*.tmp" | xargs rm</code></td><td>管道</td></tr>
+<tr><td>把查找结果保存成文件</td><td><code>find . -name "*.tmp" &gt; result.txt</code></td><td>重定向</td></tr>
+<tr><td>从文件读入而非键盘</td><td><code>sort &lt; data.txt</code></td><td>重定向</td></tr>
+<tr><td>把命令输出既显示又存盘</td><td><code>ls | tee out.txt</code></td><td>管道 + 重定向</td></tr>
+</tbody>
+</table></div>
+
+<h3>2.3 管道里的坑：stderr 默认不走管道</h3>
+<p>管道只接 stdout（fd 1），错误输出（fd 2）会直接漏到屏幕，穿过管道时被"跳过"。这在排障时经常导致"管道结果莫名少了几行"：</p>
+<pre><code># 错误仍会打到屏幕，不会进入 grep
+some_command 2&gt;&amp;1 | grep "error"
+
+# 上面把 stderr 合并进 stdout，再用管道过滤 —— 这是最常见的修法
+find / -name "*.conf" 2&gt;/dev/null | head -20
+# 把"权限不足"的报错丢进黑洞，只留下正常的搜索结果</code></pre>
+<p>顺序很重要：<code>2&gt;&amp;1</code> 必须写在管道符<strong>之前</strong>，且 <code>&amp;1</code> 表示"指向 stdout 当前的目的地"，不是名为 <code>1</code> 的文件。</p>
+
+<h3>2.4 tee：既要看见，也要留存</h3>
+<p><code>tee</code> 把 stdin 复制成两份：一份继续经管道往下传，一份写入文件。它像水管上的三通：</p>
+<pre><code># 一边看编译输出，一边存日志
+make 2&gt;&amp;1 | tee build.log
+
+# 追加而非覆盖
+echo "new line" | tee -a history.log
+
+# 存盘后再统计关键词出现次数
+cat app.log | tee copy.log | grep -c "WARN"</code></pre>
+
+<h3>2.5 常用管道组合速查</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>目的</th><th>一行命令</th></tr></thead>
+<tbody>
+<tr><td>统计 Top 10 高频 IP</td><td><code>awk '{print $1}' access.log | sort | uniq -c | sort -nr | head</code></td></tr>
+<tr><td>查找并替换文本</td><td><code>grep -rl "old" . | xargs sed -i 's/old/new/g'</code></td></tr>
+<tr><td>统计代码行数</td><td><code>find . -name "*.py" | xargs wc -l | tail -1</code></td></tr>
+<tr><td>查看监听端口</td><td><code>netstat -tlnp | grep LISTEN</code></td></tr>
+<tr><td>找出最大的文件</td><td><code>du -ah . | sort -rh | head -20</code></td></tr>
+</tbody>
+</table></div>
+
+<h2>三、重定向：改变输入输出的目的地</h2>
+
+<h3>3.1 输出重定向：覆盖与追加</h3>
+<pre><code>command &gt; file.txt      # stdout 写入文件，覆盖原内容
+command &gt;&gt; file.txt     # stdout 追加到文件末尾
+command &lt; file.txt      # 从文件读 stdin，代替键盘
+command &gt; out.txt 2&gt; err.txt   # 正常输出与错误分开存</code></pre>
+<p><code>&gt;</code> 与 <code>&gt;&gt;</code> 的差别只在"覆盖还是追加"。生产环境里误用 <code>&gt;</code> 清空重要日志是常见事故，备份前务必确认符号。</p>
+
+<h3>3.2 输入重定向与 here-doc</h3>
+<p>除了从文件读入，还可以用 <code>&lt;&lt;</code>（here-doc）在脚本内直接喂入多行文本：</p>
+<pre><code># 从文件读入并统计行数
+wc -l &lt; data.txt
+
+# here-doc：把两行文本作为命令的输入
+cat &lt;&lt; EOF &gt; greeting.txt
+Hello, Linux
+This is a here-doc.
+EOF
+
+# here-string：只喂一行
+grep "root" &lt;&lt;&lt; "root:x:0:0:root"</code></pre>
+
+<h3>3.3 错误重定向与 2&gt;&amp;1 的两种写法</h3>
+<p>合并错误流有两种等价写法，现代 shell 更推荐第二种：</p>
+<pre><code>command &gt; log.txt 2&gt;&amp;1    # 传统写法：先重定向 stdout，再把 stderr 指向它
+command &amp;&gt; log.txt        # bash 简写：&amp; 代表 stdout 与 stderr 两者
+
+# 只看错误、丢弃正常输出
+command 2&gt; errors.log 1&gt;/dev/null
+
+# 全部丢进黑洞（常见于定时任务抑制噪音）
+command &gt;/dev/null 2&gt;&amp;1</code></pre>
+<blockquote>记忆口诀：<code>&gt;/dev/null 2&gt;&amp;1</code> 读作"把标准输出丢进黑洞，再把标准错误并到标准输出一起丢掉"。写反成 <code>2&gt;&amp;1 &gt;/dev/null</code> 会导致错误仍打到屏幕。</blockquote>
+
+<h3>3.4 重定向符号速查表</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>符号</th><th>含义</th><th>示例</th></tr></thead>
+<tbody>
+<tr><td><code>&gt;</code></td><td>stdout 覆盖写入</td><td><code>echo hi &gt; a.txt</code></td></tr>
+<tr><td><code>&gt;&gt;</code></td><td>stdout 追加写入</td><td><code>echo hi &gt;&gt; a.txt</code></td></tr>
+<tr><td><code>&lt;</code></td><td>从文件读 stdin</td><td><code>sort &lt; a.txt</code></td></tr>
+<tr><td><code>2&gt;</code></td><td>stderr 覆盖写入</td><td><code>cmd 2&gt; err.log</code></td></tr>
+<tr><td><code>2&gt;&amp;1</code></td><td>stderr 合并到 stdout</td><td><code>cmd &gt; all.log 2&gt;&amp;1</code></td></tr>
+<tr><td><code>&amp;&gt;</code></td><td>stdout 与 stderr 一起写入</td><td><code>cmd &amp;&gt; all.log</code></td></tr>
+<tr><td><code>&lt;&lt;</code></td><td>here-doc 多行输入</td><td><code>cat &lt;&lt; EOF</code></td></tr>
+<tr><td><code>&lt;&lt;&lt;</code></td><td>here-string 单行输入</td><td><code>grep x &lt;&lt;&lt; "xyz"</code></td></tr>
+</tbody>
+</table></div>
+
+<h2>四、变量：让命令带上可变的参数</h2>
+
+<h3>4.1 定义与引用：等号两边不能有空格</h3>
+<pre><code>NAME="Linux"        # 正确：定义变量
+NAME = "Linux"      # 错误：shell 会当成 NAME 命令加两个参数
+echo $NAME          # 引用变量，输出 Linux
+echo ${NAME}        # 花括号形式，更明确，推荐在拼接时使用
+echo "Hello, ${NAME}!"</code></pre>
+<p>花括号 <code>${NAME}</code> 不是可有可无的装饰：当变量后面紧跟其他字符时，它能明确界定变量名边界，例如 <code>${NAME}s</code> 表示"NAME 的值加一个 s"。</p>
+
+<h3>4.2 环境变量与 export</h3>
+<p>普通 shell 变量只在当前 shell 有效；<code>export</code> 把它提升为环境变量，子进程才能继承：</p>
+<pre><code>export EDITOR=vim          # 设为环境变量，子进程可见
+export PATH="$PATH:/opt/bin"   # 在 PATH 末尾追加目录（最经典的用法）
+env | grep PATH            # 查看当前环境变量
+unset EDITOR               # 删除变量
+
+# 临时为单条命令设置环境变量，不影响全局
+LANG=C sort file.txt</code></pre>
+
+<h3>4.3 位置参数与特殊变量</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>变量</th><th>含义</th><th>示例场景</th></tr></thead>
+<tbody>
+<tr><td><code>$0</code></td><td>脚本名</td><td>打印用法提示</td></tr>
+<tr><td><code>$1</code> … <code>$9</code></td><td>第 1 到第 9 个参数</td><td>接收用户输入</td></tr>
+<tr><td><code>$#</code></td><td>参数个数</td><td>校验参数是否齐全</td></tr>
+<tr><td><code>$@</code></td><td>所有参数（各自加引号）</td><td>转发给另一条命令</td></tr>
+<tr><td><code>$*</code></td><td>所有参数（合并成一个字符串）</td><td>拼接日志</td></tr>
+<tr><td><code>$?</code></td><td>上一条命令的退出码</td><td>判断成功或失败</td></tr>
+<tr><td><code>$</code></td><td>当前进程 PID</td><td>生成临时文件名</td></tr>
+<tr><td><code>$!</code></td><td>上一个后台进程 PID</td><td>管理后台任务</td></tr>
+</tbody>
+</table></div>
+<pre><code>#!/bin/bash
+if [ $# -lt 1 ]; then
+  echo "用法: $0 &lt;文件名&gt;"
+  exit 1
+fi
+echo "收到 $# 个参数，第一个是: $1"
+grep "$1" "$2" || echo "grep 失败，退出码 $?"</code></pre>
+
+<h3>4.4 命令替换：把输出存进变量</h3>
+<pre><code>TODAY=$(date +%F)           # 现代写法，推荐
+TODAY=`date +%F`            # 反引号旧写法，嵌套时易出错
+COUNT=$(grep -c "ERROR" app.log)
+echo "今天 $TODAY，共 $COUNT 条错误"
+
+# 命令替换会去掉末尾换行，适合拼接
+BACKUP="backup_$(date +%Y%m%d).tar.gz"
+tar czf "$BACKUP" /var/www</code></pre>
+
+<h3>4.5 引号差异：单引号、双引号、无引号</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>写法</th><th>变量是否展开</th><th>空格处理</th><th>典型用途</th></tr></thead>
+<tbody>
+<tr><td><code>"$VAR"</code></td><td>展开</td><td>整体作为一个参数</td><td>绝大多数场景，最安全</td></tr>
+<tr><td><code>'$VAR'</code></td><td>不展开</td><td>整体作为一个参数</td><td>需要字面量的正则、模板</td></tr>
+<tr><td><code>$VAR</code></td><td>展开</td><td>按空格拆成多个参数</td><td>刻意拆分时（少见）</td></tr>
+</tbody>
+</table></div>
+<blockquote>经验法则：<strong>引用变量一律加双引号</strong>，除非你明确知道自己在做什么。这能避免文件名含空格、变量为空时被 shell 拆词导致的诡异 bug。</blockquote>
+
+<h3>4.6 参数展开：给变量一个默认值</h3>
+<pre><code># 变量未设置或为空时，用默认值
+echo "${NAME:-guest}"
+
+# 变量未设置时赋默认值并写回变量
+echo "${NAME:=guest}"
+
+# 变量已设置时才用新值
+echo "${NAME:+custom}"
+
+# 字符串操作
+FILE="archive.tar.gz"
+echo "${FILE##*.}"         # 取扩展名 gz
+echo "${FILE%.*}"          # 去掉最后一段扩展名 archive.tar
+echo "${#FILE}"            # 字符串长度
+echo "${FILE/old/new}"     # 替换第一段匹配</code></pre>
+
+<h2>五、常用命令速查</h2>
+
+<h3>5.1 文本查看：cat / head / tail / less</h3>
+<pre><code>cat file.txt               # 显示全部
+head -n 20 file.txt        # 前 20 行
+tail -n 50 file.txt        # 后 50 行
+tail -f app.log            # 实时追踪日志新增内容（排障利器）
+less file.txt              # 分页交互式查看，q 退出</code></pre>
+
+<h3>5.2 过滤：grep</h3>
+<pre><code>grep "error" app.log       # 基础匹配
+grep -i "error" app.log    # 忽略大小写
+grep -n "error" app.log    # 显示行号
+grep -v "DEBUG" app.log    # 反向选择，排除 DEBUG
+grep -r "TODO" src/        # 递归搜索目录
+grep -E "err|warn" app.log # 扩展正则，多个模式
+grep -c "error" app.log    # 只统计匹配行数</code></pre>
+
+<h3>5.3 文本加工：sed / awk / cut / sort / uniq</h3>
+<pre><code># sed：流编辑器，擅长替换
+sed 's/old/new/g' file.txt          # 全局替换并输出
+sed -i 's/old/new/g' file.txt       # 直接改文件（-i 慎用）
+sed -n '10,20p' file.txt            # 只打印 10 到 20 行
+
+# awk：按列处理，最强文本工具之一
+awk '{print $1}' file.txt           # 打印第一列
+awk -F: '{print $1, $3}' /etc/passwd  # 以冒号分隔，打印第 1、3 列
+awk '$3 &gt; 100 {print $1}' data.txt   # 第三列大于 100 才输出
+
+# cut / sort / uniq / wc
+cut -d, -f2 data.csv        # 逗号分隔，取第 2 列
+sort -nr numbers.txt        # 按数值降序排序
+uniq -c sorted.txt          # 统计相邻重复行次数（常配合 sort）
+wc -l file.txt              # 统计行数</code></pre>
+
+<h3>5.4 查找：find</h3>
+<pre><code>find . -name "*.log"              # 按名字查找
+find . -type f -size +10M          # 查找大于 10MB 的普通文件
+find . -mtime -7                   # 7 天内修改过的文件
+find . -name "*.tmp" -delete       # 查找并删除（危险，先去掉 -delete 预览）
+find . -name "*.py" -exec wc -l {} +   # 对每个结果执行命令</code></pre>
+
+<h3>5.5 进程与系统：ps / top / kill</h3>
+<pre><code>ps aux                     # 查看所有进程
+ps -ef | grep nginx        # 查找特定进程
+top / htop                 # 交互式查看资源占用
+kill -9 PID                # 强制结束进程
+killall nginx              # 按名字结束所有匹配进程
+df -h                      # 磁盘空间
+free -h                    # 内存使用</code></pre>
+
+<h3>5.6 命令对照速查表</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>想做的事</th><th>命令</th></tr></thead>
+<tbody>
+<tr><td>搜索文件内容</td><td><code>grep -rn "关键词" 目录/</code></td></tr>
+<tr><td>批量替换</td><td><code>grep -rl old . | xargs sed -i 's/old/new/g'</code></td></tr>
+<tr><td>按列取数据</td><td><code>awk '{print $1,$3}'</code> / <code>cut -d, -f2</code></td></tr>
+<tr><td>排序去重计数</td><td><code>sort | uniq -c | sort -nr</code></td></tr>
+<tr><td>实时看日志</td><td><code>tail -f app.log</code></td></tr>
+<tr><td>查端口占用</td><td><code>ss -tlnp | grep 8080</code></td></tr>
+<tr><td>查大文件</td><td><code>du -ah . | sort -rh | head</code></td></tr>
+<tr><td>后台运行</td><td><code>cmd &amp;</code> / <code>nohup cmd &amp;</code></td></tr>
+</tbody>
+</table></div>
+
+<h2>六、把四者串起来：实战流水线</h2>
+
+<h3>6.1 统计日志里的高频 IP</h3>
+<p>这是管道组合最经典的例子，把 awk、sort、uniq 串成一条统计链：</p>
+<pre><code>awk '{print $1}' access.log \
+  | sort \
+  | uniq -c \
+  | sort -nr \
+  | head -10
+# 取 IP 列 → 排序使相同 IP 相邻 → 计数 → 按次数降序 → 取前 10</code></pre>
+
+<h3>6.2 批量改名与清理</h3>
+<pre><code># 把所有 .bak 文件改成 .bak.old
+find . -name "*.bak" | while read f; do mv "$f" "$f.old"; done
+
+# 更简洁的 xargs 写法（注意含空格文件名时用 -0 配合 find -print0）
+find . -name "*.tmp" -print0 | xargs -0 rm -f
+
+# 备份并压缩，文件名带日期变量
+tar czf "backup_$(date +%F).tar.gz" /data 2&gt;/dev/null &amp;&amp; echo "备份完成"</code></pre>
+
+<h3>6.3 一条命令生成报告</h3>
+<pre><code>#!/bin/bash
+LOG=${1:-"/var/log/app.log"}   # 参数或默认路径
+OUT="report_$(date +%F).txt"
+{
+  echo "=== 错误统计 $(date) ==="
+  grep -c "ERROR" "$LOG"
+  echo "=== Top 来源 IP ==="
+  awk '{print $1}' "$LOG" | sort | uniq -c | sort -nr | head -5
+} &gt; "$OUT" 2&gt;&amp;1
+echo "报告已生成: $OUT"</code></pre>
+<p>这里同时用到了变量默认值 <code>${1:-...}</code>、命令替换、花括号组合输出、重定向与错误合并——四件套在一个小脚本里全部登场。</p>
+
+<h2>七、常见陷阱与排障</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>现象</th><th>原因</th><th>解决</th></tr></thead>
+<tbody>
+<tr><td>管道结果少了几行</td><td>stderr 没进管道</td><td>加 <code>2&gt;&amp;1</code></td></tr>
+<tr><td><code>NAME = value</code> 报"命令未找到"</td><td>等号两边有空格</td><td>去掉空格 <code>NAME=value</code></td></tr>
+<tr><td>含空格文件名被拆成两个</td><td>变量没加双引号</td><td>用 <code>"$VAR"</code></td></tr>
+<tr><td><code>&gt; file</code> 清空了原文件</td><td>覆盖写而非追加</td><td>改用 <code>&gt;&gt;</code>，先备份</td></tr>
+<tr><td><code>2&gt;&amp;1 &gt; log</code> 错误仍打屏幕</td><td>重定向顺序错了</td><td>写成 <code>&gt; log 2&gt;&amp;1</code></td></tr>
+<tr><td><code>grep</code> 结果和预期不符</td><td>特殊字符被当正则</td><td>加 <code>-F</code> 按字面匹配</td></tr>
+<tr><td>后台任务退出后被杀</td><td>终端关闭发 SIGHUP</td><td>用 <code>nohup</code> 或 <code>disown</code></td></tr>
+</tbody>
+</table></div>
+<p>把这四类工具的关系记牢，命令行的效率会有质变：<strong>重定向决定数据从哪来、到哪去；管道决定数据在中途流经哪些工位；变量决定每个工位拿到什么参数；而常用命令就是那些各司其职的工位本身。</strong>剩下的，只是多写、多查、多踩坑而已。</p></div>
+      <div id="postActions" class="post__actions"></div>
+    </article>
+  </main>
+
+  <p id="notice" class="visually-hidden" role="status"></p>
+
+  <script type="application/json" id="post-data">{"id":17,"title":"Linux 管道符、重定向、变量与常用命令速查：从单条命令到文本流水线","excerpt":"以管道符、重定向、变量、常用命令四条主线，讲清进程的三个流、管道与重定向的分工、stderr 的坑、变量的引号与参数展开，最后用高频 IP 统计、批量改名与报告生成三条真实流水线把四者串起来。","date":"2026-12-15","category":"技术","tags":["Linux","Shell","管道符","重定向","变量","grep","awk","sed","命令行","速查"],"cover":{"src":"https://images.pexels.com/photos/1181677/pexels-photo-1181677.jpeg?auto=compress&cs=tinysrgb&w=1280","alt":"终端窗口中的命令行与代码"},"content":"\n\u003cp>很多人会背 \u003ccode>grep\u003c/code>、\u003ccode>sed\u003c/code>、\u003ccode>awk\u003c/code>，但真正让命令行变得高效的，不是记住多少条命令，而是理解四件事如何咬合在一起：\u003cstrong>管道符\u003c/strong>把命令串成流水线，\u003cstrong>重定向\u003c/strong>改变数据的入口与出口，\u003cstrong>变量\u003c/strong>让命令带上可变的参数，\u003cstrong>常用命令\u003c/strong>则是流水线上的一个个工位。\u003c/p>\n\u003cp>这篇不堆砌命令清单，而是先建立\"进程有三个流、命令之间用文本通信\"的心智模型，再逐一讲透管道、重定向、变量，最后用几条真实流水线把它们串起来。每张表、每段代码都可以直接复制改造。\u003c/p>\n\n\u003ch2>一、先建立心智模型：进程的三个流\u003c/h2>\n\n\u003ch3>1.1 stdin / stdout / stderr 与文件描述符\u003c/h3>\n\u003cp>Linux 里每个进程启动时都会拿到三个默认的\"数据通道\"，内核用整数编号它们，这就是文件描述符（file descriptor，简称 fd）：\u003c/p>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>名称\u003c/th>\u003cth>英文名\u003c/th>\u003cth>fd\u003c/th>\u003cth>默认指向\u003c/th>\u003cth>典型用途\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>标准输入\u003c/td>\u003ctd>stdin\u003c/td>\u003ctd>\u003ccode>0\u003c/code>\u003c/td>\u003ctd>键盘\u003c/td>\u003ctd>读取命令的输入\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>标准输出\u003c/td>\u003ctd>stdout\u003c/td>\u003ctd>\u003ccode>1\u003c/code>\u003c/td>\u003ctd>屏幕\u003c/td>\u003ctd>正常的输出结果\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>标准错误\u003c/td>\u003ctd>stderr\u003c/td>\u003ctd>\u003ccode>2\u003c/code>\u003c/td>\u003ctd>屏幕\u003c/td>\u003ctd>报错与诊断信息\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>关键认知：\u003cstrong>\"重定向\"本质上就是把某个 fd 从默认设备改指向一个文件；\"管道\"就是把一个进程的 stdout 接到另一个进程的 stdin。\u003c/strong>理解了这一点，后面所有符号都只是这两个动作的简写。\u003c/p>\n\n\u003ch3>1.2 命令之间的\"接口\"是文本\u003c/h3>\n\u003cp>Unix 哲学的核心约定是：每个程序只做好一件事，用\u003cstrong>纯文本\u003c/strong>作为通用接口。文本能被任何工具读取，于是命令可以像乐高一样拼接。管道符 \u003ccode>|\u003c/code> 就是这条拼装线。\u003c/p>\n\n\u003ch2>二、管道符 |：把上一条的输出喂给下一条\u003c/h2>\n\n\u003ch3>2.1 基本语法与数据流\u003c/h3>\n\u003cp>管道符 \u003ccode>|\u003c/code> 把左边命令的 stdout 作为右边命令的 stdin。它不传参数、只传字节流：\u003c/p>\n\u003cpre>\u003ccode># 列出当前目录文件，从中筛选含 \".log\" 的行\nls -l | grep \".log\"\n\n# 多级管道：找进程 → 筛选 nginx → 统计行数\nps aux | grep nginx | wc -l\n\n# 管道可以很长，每一级都在处理上一级的输出\ncat access.log | awk '{print $1}' | sort | uniq -c | sort -nr | head -20\u003c/code>\u003c/pre>\n\u003cp>注意管道是\u003cstrong>并行\u003c/strong>执行的：所有命令几乎同时启动，数据像水流一样实时穿过，而不是等上一条完全跑完。这也是管道处理大文件时内存友好的原因。\u003c/p>\n\n\u003ch3>2.2 管道与重定向的分工\u003c/h3>\n\u003cp>两者都在\"改数据去向\"，但方向不同，容易混。记住一句：\u003cstrong>管道接的是\"另一个命令\"，重定向接的是\"文件\"。\u003c/strong>\u003c/p>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>需求\u003c/th>\u003cth>写法\u003c/th>\u003cth>类别\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>把查找结果交给另一条命令继续处理\u003c/td>\u003ctd>\u003ccode>find . -name \"*.tmp\" | xargs rm\u003c/code>\u003c/td>\u003ctd>管道\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>把查找结果保存成文件\u003c/td>\u003ctd>\u003ccode>find . -name \"*.tmp\" &gt; result.txt\u003c/code>\u003c/td>\u003ctd>重定向\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>从文件读入而非键盘\u003c/td>\u003ctd>\u003ccode>sort &lt; data.txt\u003c/code>\u003c/td>\u003ctd>重定向\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>把命令输出既显示又存盘\u003c/td>\u003ctd>\u003ccode>ls | tee out.txt\u003c/code>\u003c/td>\u003ctd>管道 + 重定向\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch3>2.3 管道里的坑：stderr 默认不走管道\u003c/h3>\n\u003cp>管道只接 stdout（fd 1），错误输出（fd 2）会直接漏到屏幕，穿过管道时被\"跳过\"。这在排障时经常导致\"管道结果莫名少了几行\"：\u003c/p>\n\u003cpre>\u003ccode># 错误仍会打到屏幕，不会进入 grep\nsome_command 2&gt;&amp;1 | grep \"error\"\n\n# 上面把 stderr 合并进 stdout，再用管道过滤 —— 这是最常见的修法\nfind / -name \"*.conf\" 2&gt;/dev/null | head -20\n# 把\"权限不足\"的报错丢进黑洞，只留下正常的搜索结果\u003c/code>\u003c/pre>\n\u003cp>顺序很重要：\u003ccode>2&gt;&amp;1\u003c/code> 必须写在管道符\u003cstrong>之前\u003c/strong>，且 \u003ccode>&amp;1\u003c/code> 表示\"指向 stdout 当前的目的地\"，不是名为 \u003ccode>1\u003c/code> 的文件。\u003c/p>\n\n\u003ch3>2.4 tee：既要看见，也要留存\u003c/h3>\n\u003cp>\u003ccode>tee\u003c/code> 把 stdin 复制成两份：一份继续经管道往下传，一份写入文件。它像水管上的三通：\u003c/p>\n\u003cpre>\u003ccode># 一边看编译输出，一边存日志\nmake 2&gt;&amp;1 | tee build.log\n\n# 追加而非覆盖\necho \"new line\" | tee -a history.log\n\n# 存盘后再统计关键词出现次数\ncat app.log | tee copy.log | grep -c \"WARN\"\u003c/code>\u003c/pre>\n\n\u003ch3>2.5 常用管道组合速查\u003c/h3>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>目的\u003c/th>\u003cth>一行命令\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>统计 Top 10 高频 IP\u003c/td>\u003ctd>\u003ccode>awk '{print $1}' access.log | sort | uniq -c | sort -nr | head\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>查找并替换文本\u003c/td>\u003ctd>\u003ccode>grep -rl \"old\" . | xargs sed -i 's/old/new/g'\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>统计代码行数\u003c/td>\u003ctd>\u003ccode>find . -name \"*.py\" | xargs wc -l | tail -1\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>查看监听端口\u003c/td>\u003ctd>\u003ccode>netstat -tlnp | grep LISTEN\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>找出最大的文件\u003c/td>\u003ctd>\u003ccode>du -ah . | sort -rh | head -20\u003c/code>\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>三、重定向：改变输入输出的目的地\u003c/h2>\n\n\u003ch3>3.1 输出重定向：覆盖与追加\u003c/h3>\n\u003cpre>\u003ccode>command &gt; file.txt      # stdout 写入文件，覆盖原内容\ncommand &gt;&gt; file.txt     # stdout 追加到文件末尾\ncommand &lt; file.txt      # 从文件读 stdin，代替键盘\ncommand &gt; out.txt 2&gt; err.txt   # 正常输出与错误分开存\u003c/code>\u003c/pre>\n\u003cp>\u003ccode>&gt;\u003c/code> 与 \u003ccode>&gt;&gt;\u003c/code> 的差别只在\"覆盖还是追加\"。生产环境里误用 \u003ccode>&gt;\u003c/code> 清空重要日志是常见事故，备份前务必确认符号。\u003c/p>\n\n\u003ch3>3.2 输入重定向与 here-doc\u003c/h3>\n\u003cp>除了从文件读入，还可以用 \u003ccode>&lt;&lt;\u003c/code>（here-doc）在脚本内直接喂入多行文本：\u003c/p>\n\u003cpre>\u003ccode># 从文件读入并统计行数\nwc -l &lt; data.txt\n\n# here-doc：把两行文本作为命令的输入\ncat &lt;&lt; EOF &gt; greeting.txt\nHello, Linux\nThis is a here-doc.\nEOF\n\n# here-string：只喂一行\ngrep \"root\" &lt;&lt;&lt; \"root:x:0:0:root\"\u003c/code>\u003c/pre>\n\n\u003ch3>3.3 错误重定向与 2&gt;&amp;1 的两种写法\u003c/h3>\n\u003cp>合并错误流有两种等价写法，现代 shell 更推荐第二种：\u003c/p>\n\u003cpre>\u003ccode>command &gt; log.txt 2&gt;&amp;1    # 传统写法：先重定向 stdout，再把 stderr 指向它\ncommand &amp;&gt; log.txt        # bash 简写：&amp; 代表 stdout 与 stderr 两者\n\n# 只看错误、丢弃正常输出\ncommand 2&gt; errors.log 1&gt;/dev/null\n\n# 全部丢进黑洞（常见于定时任务抑制噪音）\ncommand &gt;/dev/null 2&gt;&amp;1\u003c/code>\u003c/pre>\n\u003cblockquote>记忆口诀：\u003ccode>&gt;/dev/null 2&gt;&amp;1\u003c/code> 读作\"把标准输出丢进黑洞，再把标准错误并到标准输出一起丢掉\"。写反成 \u003ccode>2&gt;&amp;1 &gt;/dev/null\u003c/code> 会导致错误仍打到屏幕。\u003c/blockquote>\n\n\u003ch3>3.4 重定向符号速查表\u003c/h3>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>符号\u003c/th>\u003cth>含义\u003c/th>\u003cth>示例\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>&gt;\u003c/code>\u003c/td>\u003ctd>stdout 覆盖写入\u003c/td>\u003ctd>\u003ccode>echo hi &gt; a.txt\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>&gt;&gt;\u003c/code>\u003c/td>\u003ctd>stdout 追加写入\u003c/td>\u003ctd>\u003ccode>echo hi &gt;&gt; a.txt\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>&lt;\u003c/code>\u003c/td>\u003ctd>从文件读 stdin\u003c/td>\u003ctd>\u003ccode>sort &lt; a.txt\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>2&gt;\u003c/code>\u003c/td>\u003ctd>stderr 覆盖写入\u003c/td>\u003ctd>\u003ccode>cmd 2&gt; err.log\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>2&gt;&amp;1\u003c/code>\u003c/td>\u003ctd>stderr 合并到 stdout\u003c/td>\u003ctd>\u003ccode>cmd &gt; all.log 2&gt;&amp;1\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>&amp;&gt;\u003c/code>\u003c/td>\u003ctd>stdout 与 stderr 一起写入\u003c/td>\u003ctd>\u003ccode>cmd &amp;&gt; all.log\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>&lt;&lt;\u003c/code>\u003c/td>\u003ctd>here-doc 多行输入\u003c/td>\u003ctd>\u003ccode>cat &lt;&lt; EOF\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>&lt;&lt;&lt;\u003c/code>\u003c/td>\u003ctd>here-string 单行输入\u003c/td>\u003ctd>\u003ccode>grep x &lt;&lt;&lt; \"xyz\"\u003c/code>\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>四、变量：让命令带上可变的参数\u003c/h2>\n\n\u003ch3>4.1 定义与引用：等号两边不能有空格\u003c/h3>\n\u003cpre>\u003ccode>NAME=\"Linux\"        # 正确：定义变量\nNAME = \"Linux\"      # 错误：shell 会当成 NAME 命令加两个参数\necho $NAME          # 引用变量，输出 Linux\necho ${NAME}        # 花括号形式，更明确，推荐在拼接时使用\necho \"Hello, ${NAME}!\"\u003c/code>\u003c/pre>\n\u003cp>花括号 \u003ccode>${NAME}\u003c/code> 不是可有可无的装饰：当变量后面紧跟其他字符时，它能明确界定变量名边界，例如 \u003ccode>${NAME}s\u003c/code> 表示\"NAME 的值加一个 s\"。\u003c/p>\n\n\u003ch3>4.2 环境变量与 export\u003c/h3>\n\u003cp>普通 shell 变量只在当前 shell 有效；\u003ccode>export\u003c/code> 把它提升为环境变量，子进程才能继承：\u003c/p>\n\u003cpre>\u003ccode>export EDITOR=vim          # 设为环境变量，子进程可见\nexport PATH=\"$PATH:/opt/bin\"   # 在 PATH 末尾追加目录（最经典的用法）\nenv | grep PATH            # 查看当前环境变量\nunset EDITOR               # 删除变量\n\n# 临时为单条命令设置环境变量，不影响全局\nLANG=C sort file.txt\u003c/code>\u003c/pre>\n\n\u003ch3>4.3 位置参数与特殊变量\u003c/h3>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>变量\u003c/th>\u003cth>含义\u003c/th>\u003cth>示例场景\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>$0\u003c/code>\u003c/td>\u003ctd>脚本名\u003c/td>\u003ctd>打印用法提示\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>$1\u003c/code> … \u003ccode>$9\u003c/code>\u003c/td>\u003ctd>第 1 到第 9 个参数\u003c/td>\u003ctd>接收用户输入\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>$#\u003c/code>\u003c/td>\u003ctd>参数个数\u003c/td>\u003ctd>校验参数是否齐全\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>$@\u003c/code>\u003c/td>\u003ctd>所有参数（各自加引号）\u003c/td>\u003ctd>转发给另一条命令\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>$*\u003c/code>\u003c/td>\u003ctd>所有参数（合并成一个字符串）\u003c/td>\u003ctd>拼接日志\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>$?\u003c/code>\u003c/td>\u003ctd>上一条命令的退出码\u003c/td>\u003ctd>判断成功或失败\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>$\u003c/code>\u003c/td>\u003ctd>当前进程 PID\u003c/td>\u003ctd>生成临时文件名\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>$!\u003c/code>\u003c/td>\u003ctd>上一个后台进程 PID\u003c/td>\u003ctd>管理后台任务\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cpre>\u003ccode>#!/bin/bash\nif [ $# -lt 1 ]; then\n  echo \"用法: $0 &lt;文件名&gt;\"\n  exit 1\nfi\necho \"收到 $# 个参数，第一个是: $1\"\ngrep \"$1\" \"$2\" || echo \"grep 失败，退出码 $?\"\u003c/code>\u003c/pre>\n\n\u003ch3>4.4 命令替换：把输出存进变量\u003c/h3>\n\u003cpre>\u003ccode>TODAY=$(date +%F)           # 现代写法，推荐\nTODAY=`date +%F`            # 反引号旧写法，嵌套时易出错\nCOUNT=$(grep -c \"ERROR\" app.log)\necho \"今天 $TODAY，共 $COUNT 条错误\"\n\n# 命令替换会去掉末尾换行，适合拼接\nBACKUP=\"backup_$(date +%Y%m%d).tar.gz\"\ntar czf \"$BACKUP\" /var/www\u003c/code>\u003c/pre>\n\n\u003ch3>4.5 引号差异：单引号、双引号、无引号\u003c/h3>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>写法\u003c/th>\u003cth>变量是否展开\u003c/th>\u003cth>空格处理\u003c/th>\u003cth>典型用途\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>\u003ccode>\"$VAR\"\u003c/code>\u003c/td>\u003ctd>展开\u003c/td>\u003ctd>整体作为一个参数\u003c/td>\u003ctd>绝大多数场景，最安全\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>'$VAR'\u003c/code>\u003c/td>\u003ctd>不展开\u003c/td>\u003ctd>整体作为一个参数\u003c/td>\u003ctd>需要字面量的正则、模板\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>$VAR\u003c/code>\u003c/td>\u003ctd>展开\u003c/td>\u003ctd>按空格拆成多个参数\u003c/td>\u003ctd>刻意拆分时（少见）\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cblockquote>经验法则：\u003cstrong>引用变量一律加双引号\u003c/strong>，除非你明确知道自己在做什么。这能避免文件名含空格、变量为空时被 shell 拆词导致的诡异 bug。\u003c/blockquote>\n\n\u003ch3>4.6 参数展开：给变量一个默认值\u003c/h3>\n\u003cpre>\u003ccode># 变量未设置或为空时，用默认值\necho \"${NAME:-guest}\"\n\n# 变量未设置时赋默认值并写回变量\necho \"${NAME:=guest}\"\n\n# 变量已设置时才用新值\necho \"${NAME:+custom}\"\n\n# 字符串操作\nFILE=\"archive.tar.gz\"\necho \"${FILE##*.}\"         # 取扩展名 gz\necho \"${FILE%.*}\"          # 去掉最后一段扩展名 archive.tar\necho \"${#FILE}\"            # 字符串长度\necho \"${FILE/old/new}\"     # 替换第一段匹配\u003c/code>\u003c/pre>\n\n\u003ch2>五、常用命令速查\u003c/h2>\n\n\u003ch3>5.1 文本查看：cat / head / tail / less\u003c/h3>\n\u003cpre>\u003ccode>cat file.txt               # 显示全部\nhead -n 20 file.txt        # 前 20 行\ntail -n 50 file.txt        # 后 50 行\ntail -f app.log            # 实时追踪日志新增内容（排障利器）\nless file.txt              # 分页交互式查看，q 退出\u003c/code>\u003c/pre>\n\n\u003ch3>5.2 过滤：grep\u003c/h3>\n\u003cpre>\u003ccode>grep \"error\" app.log       # 基础匹配\ngrep -i \"error\" app.log    # 忽略大小写\ngrep -n \"error\" app.log    # 显示行号\ngrep -v \"DEBUG\" app.log    # 反向选择，排除 DEBUG\ngrep -r \"TODO\" src/        # 递归搜索目录\ngrep -E \"err|warn\" app.log # 扩展正则，多个模式\ngrep -c \"error\" app.log    # 只统计匹配行数\u003c/code>\u003c/pre>\n\n\u003ch3>5.3 文本加工：sed / awk / cut / sort / uniq\u003c/h3>\n\u003cpre>\u003ccode># sed：流编辑器，擅长替换\nsed 's/old/new/g' file.txt          # 全局替换并输出\nsed -i 's/old/new/g' file.txt       # 直接改文件（-i 慎用）\nsed -n '10,20p' file.txt            # 只打印 10 到 20 行\n\n# awk：按列处理，最强文本工具之一\nawk '{print $1}' file.txt           # 打印第一列\nawk -F: '{print $1, $3}' /etc/passwd  # 以冒号分隔，打印第 1、3 列\nawk '$3 &gt; 100 {print $1}' data.txt   # 第三列大于 100 才输出\n\n# cut / sort / uniq / wc\ncut -d, -f2 data.csv        # 逗号分隔，取第 2 列\nsort -nr numbers.txt        # 按数值降序排序\nuniq -c sorted.txt          # 统计相邻重复行次数（常配合 sort）\nwc -l file.txt              # 统计行数\u003c/code>\u003c/pre>\n\n\u003ch3>5.4 查找：find\u003c/h3>\n\u003cpre>\u003ccode>find . -name \"*.log\"              # 按名字查找\nfind . -type f -size +10M          # 查找大于 10MB 的普通文件\nfind . -mtime -7                   # 7 天内修改过的文件\nfind . -name \"*.tmp\" -delete       # 查找并删除（危险，先去掉 -delete 预览）\nfind . -name \"*.py\" -exec wc -l {} +   # 对每个结果执行命令\u003c/code>\u003c/pre>\n\n\u003ch3>5.5 进程与系统：ps / top / kill\u003c/h3>\n\u003cpre>\u003ccode>ps aux                     # 查看所有进程\nps -ef | grep nginx        # 查找特定进程\ntop / htop                 # 交互式查看资源占用\nkill -9 PID                # 强制结束进程\nkillall nginx              # 按名字结束所有匹配进程\ndf -h                      # 磁盘空间\nfree -h                    # 内存使用\u003c/code>\u003c/pre>\n\n\u003ch3>5.6 命令对照速查表\u003c/h3>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>想做的事\u003c/th>\u003cth>命令\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>搜索文件内容\u003c/td>\u003ctd>\u003ccode>grep -rn \"关键词\" 目录/\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>批量替换\u003c/td>\u003ctd>\u003ccode>grep -rl old . | xargs sed -i 's/old/new/g'\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>按列取数据\u003c/td>\u003ctd>\u003ccode>awk '{print $1,$3}'\u003c/code> / \u003ccode>cut -d, -f2\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>排序去重计数\u003c/td>\u003ctd>\u003ccode>sort | uniq -c | sort -nr\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>实时看日志\u003c/td>\u003ctd>\u003ccode>tail -f app.log\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>查端口占用\u003c/td>\u003ctd>\u003ccode>ss -tlnp | grep 8080\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>查大文件\u003c/td>\u003ctd>\u003ccode>du -ah . | sort -rh | head\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>后台运行\u003c/td>\u003ctd>\u003ccode>cmd &amp;\u003c/code> / \u003ccode>nohup cmd &amp;\u003c/code>\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\n\u003ch2>六、把四者串起来：实战流水线\u003c/h2>\n\n\u003ch3>6.1 统计日志里的高频 IP\u003c/h3>\n\u003cp>这是管道组合最经典的例子，把 awk、sort、uniq 串成一条统计链：\u003c/p>\n\u003cpre>\u003ccode>awk '{print $1}' access.log \\\n  | sort \\\n  | uniq -c \\\n  | sort -nr \\\n  | head -10\n# 取 IP 列 → 排序使相同 IP 相邻 → 计数 → 按次数降序 → 取前 10\u003c/code>\u003c/pre>\n\n\u003ch3>6.2 批量改名与清理\u003c/h3>\n\u003cpre>\u003ccode># 把所有 .bak 文件改成 .bak.old\nfind . -name \"*.bak\" | while read f; do mv \"$f\" \"$f.old\"; done\n\n# 更简洁的 xargs 写法（注意含空格文件名时用 -0 配合 find -print0）\nfind . -name \"*.tmp\" -print0 | xargs -0 rm -f\n\n# 备份并压缩，文件名带日期变量\ntar czf \"backup_$(date +%F).tar.gz\" /data 2&gt;/dev/null &amp;&amp; echo \"备份完成\"\u003c/code>\u003c/pre>\n\n\u003ch3>6.3 一条命令生成报告\u003c/h3>\n\u003cpre>\u003ccode>#!/bin/bash\nLOG=${1:-\"/var/log/app.log\"}   # 参数或默认路径\nOUT=\"report_$(date +%F).txt\"\n{\n  echo \"=== 错误统计 $(date) ===\"\n  grep -c \"ERROR\" \"$LOG\"\n  echo \"=== Top 来源 IP ===\"\n  awk '{print $1}' \"$LOG\" | sort | uniq -c | sort -nr | head -5\n} &gt; \"$OUT\" 2&gt;&amp;1\necho \"报告已生成: $OUT\"\u003c/code>\u003c/pre>\n\u003cp>这里同时用到了变量默认值 \u003ccode>${1:-...}\u003c/code>、命令替换、花括号组合输出、重定向与错误合并——四件套在一个小脚本里全部登场。\u003c/p>\n\n\u003ch2>七、常见陷阱与排障\u003c/h2>\n\u003ctable>\n\u003cthead>\u003ctr>\u003cth>现象\u003c/th>\u003cth>原因\u003c/th>\u003cth>解决\u003c/th>\u003c/tr>\u003c/thead>\n\u003ctbody>\n\u003ctr>\u003ctd>管道结果少了几行\u003c/td>\u003ctd>stderr 没进管道\u003c/td>\u003ctd>加 \u003ccode>2&gt;&amp;1\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>NAME = value\u003c/code> 报\"命令未找到\"\u003c/td>\u003ctd>等号两边有空格\u003c/td>\u003ctd>去掉空格 \u003ccode>NAME=value\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>含空格文件名被拆成两个\u003c/td>\u003ctd>变量没加双引号\u003c/td>\u003ctd>用 \u003ccode>\"$VAR\"\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>&gt; file\u003c/code> 清空了原文件\u003c/td>\u003ctd>覆盖写而非追加\u003c/td>\u003ctd>改用 \u003ccode>&gt;&gt;\u003c/code>，先备份\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>2&gt;&amp;1 &gt; log\u003c/code> 错误仍打屏幕\u003c/td>\u003ctd>重定向顺序错了\u003c/td>\u003ctd>写成 \u003ccode>&gt; log 2&gt;&amp;1\u003c/code>\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>\u003ccode>grep\u003c/code> 结果和预期不符\u003c/td>\u003ctd>特殊字符被当正则\u003c/td>\u003ctd>加 \u003ccode>-F\u003c/code> 按字面匹配\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd>后台任务退出后被杀\u003c/td>\u003ctd>终端关闭发 SIGHUP\u003c/td>\u003ctd>用 \u003ccode>nohup\u003c/code> 或 \u003ccode>disown\u003c/code>\u003c/td>\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>把这四类工具的关系记牢，命令行的效率会有质变：\u003cstrong>重定向决定数据从哪来、到哪去；管道决定数据在中途流经哪些工位；变量决定每个工位拿到什么参数；而常用命令就是那些各司其职的工位本身。\u003c/strong>剩下的，只是多写、多查、多踩坑而已。\u003c/p>"}</script>
+  <div class="float-slot float-slot--music" id="musicControl" data-playing="false">
+  <button id="musicToggle" class="float-btn float-btn--music" type="button"
+          aria-label="播放背景音乐" aria-pressed="false" title="播放背景音乐">
+    <svg class="float-icon float-icon--play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9.5 7.5 17 12l-7.5 4.5Z"/>
+    </svg>
+    <svg class="float-icon float-icon--pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" hidden>
+      <path d="M9.5 7.5v9M14.5 7.5v9"/>
+    </svg>
+  </button>
+  <audio id="bgMusic" src="../media/bgyy.mp3" loop preload="none"></audio>
+</div>
+
+<button id="backToTop" class="float-btn float-btn--top" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 18.5V6M6.5 11.5 12 6l5.5 5.5"/>
+  </svg>
+</button>
+
+</body>
+</html>

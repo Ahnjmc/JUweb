@@ -367,20 +367,37 @@
 .post__body td { color: var(--color-ink-2); }
 .post__body hr { margin-block: var(--space-xl); border-color: var(--color-rule); }
 
-/* ===== 文章目录：宽屏固定在正文栏外的左侧留白，窄屏隐藏 ===== */
+/* ===== 文章目录 =====
+ * 中小屏：右下角悬浮按钮 + 点击弹出的面板（默认隐藏）；
+ * 宽屏 ≥87.5rem：正文栏外左侧常驻栏，悬浮按钮与遮罩隐藏。
+ * 两种形态共用同一份 DOM 与高亮逻辑，只是定位方式不同。 */
 .post-toc {
-  display: none;
   position: fixed;
-  top: var(--space-2xl);
-  left: max(var(--edge), calc(50vw - var(--measure-wide) / 2 - 11rem));
-  width: 9.5rem;
-  max-height: calc(100vh - 2 * var(--space-2xl));
+  right: var(--edge);
+  bottom: calc(var(--edge) + 4.25rem);
+  width: min(17rem, calc(100vw - 2 * var(--edge)));
+  max-height: min(60vh, 30rem);
   overflow-y: auto;
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule-strong);
   font-family: var(--font-outlier);
   font-size: var(--text-xs);
-  line-height: 1.5;
-  z-index: var(--z-base);
+  line-height: 1.55;
+  z-index: var(--z-dropdown);
   scrollbar-width: thin;
+  /* 默认收起：位移 + 透明 + 不可点击，键盘也不可达 */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), visibility var(--dur-short) var(--ease-out);
+}
+.post-toc.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
 }
 .post-toc::before {
   content: "目录";
@@ -394,7 +411,7 @@
 }
 .post-toc a {
   display: block;
-  padding: 4px 0 4px 10px;
+  padding: 5px 0 5px 10px;
   border-left: var(--rule-hair) solid var(--color-rule);
   color: var(--color-muted);
   text-decoration: none;
@@ -406,8 +423,61 @@
 .post-toc a:hover { color: var(--color-ink); border-left-color: var(--color-rule-strong); }
 .post-toc a.is-active { color: var(--color-ink); border-left: 2px solid var(--color-rule-strong); }
 .post-toc a.post-toc__sub { padding-left: 20px; }
-/* 只有视口足够宽、正文栏外有留白时才显示固定目录 */
-@media (min-width: 87.5rem) { .post-toc { display: block; } }
+
+/* 悬浮触发按钮：只在中小屏出现，固定在回顶按钮上方 */
+.toc-toggle {
+  position: fixed;
+  right: var(--edge);
+  bottom: calc(var(--edge) + 3.5rem);
+  width: 2.75rem;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--color-ink-2);
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: var(--z-sticky);
+  transition: color var(--dur-short) var(--ease-out), background var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.toc-toggle svg { width: 1.15rem; height: 1.15rem; }
+.toc-toggle:hover { color: var(--color-ink); background: var(--color-code-chip); }
+.toc-toggle:active { transform: scale(0.94); }
+.toc-toggle[aria-expanded="true"] { color: var(--color-paper); background: var(--color-ink); border-color: var(--color-ink); }
+
+/* 面板打开时的点击遮罩（透明，仅用于捕获点击关闭） */
+.toc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dropdown);
+  background: transparent;
+}
+.toc-backdrop[hidden] { display: none; }
+
+/* 宽屏：正文栏外左侧常驻栏，收起动画与悬浮按钮都不需要 */
+@media (min-width: 87.5rem) {
+  .post-toc {
+    top: var(--space-2xl);
+    left: max(var(--edge), calc(50vw - var(--measure-wide) / 2 - 11rem));
+    right: auto;
+    bottom: auto;
+    width: 9.5rem;
+    max-height: calc(100vh - 2 * var(--space-2xl));
+    padding: 0;
+    background: none;
+    border: 0;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    z-index: var(--z-base);
+    transition: none;
+  }
+  .toc-toggle, .toc-backdrop { display: none; }
+}
 
 /* ===== 响应式 ===== */
 @media (max-width: 48rem) {
@@ -424,7 +494,14 @@
   .post__title { text-wrap: normal; }
   .post__subtitle { font-size: var(--text-md); }
   .post__body th, .post__body td { padding: var(--space-xs) var(--space-sm); }
+  /* 移动端回顶按钮下移，悬浮目录做对应调整 */
+  .toc-toggle { right: var(--space-md); bottom: calc(var(--space-md) + 3.5rem); }
+  .post-toc { right: var(--space-md); bottom: calc(var(--space-md) + 4.25rem); }
 }
 @media (max-width: 40rem) {
   .site-footer { flex-direction: column; gap: var(--space-xs); }
+}
+/* 尊重减少动态效果偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .post-toc, .toc-toggle { transition: none; }
 }

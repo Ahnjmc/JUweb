@@ -119,11 +119,41 @@ function buildTOC() {
   });
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 中小屏的悬浮面板：按钮切换、点击遮罩 / ESC 关闭。宽屏按钮隐藏，面板常驻。
+  const toggle = document.getElementById('tocToggle');
+  const backdrop = document.getElementById('tocBackdrop');
+  const closePanel = () => {
+    toc.classList.remove('is-open');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    if (backdrop) backdrop.hidden = true;
+  };
+  const openPanel = () => {
+    toc.classList.add('is-open');
+    if (toggle) toggle.setAttribute('aria-expanded', 'true');
+    if (backdrop) backdrop.hidden = false;
+  };
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      if (toc.classList.contains('is-open')) closePanel();
+      else openPanel();
+    });
+  }
+  if (backdrop) backdrop.addEventListener('click', closePanel);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toc.classList.contains('is-open')) {
+      closePanel();
+      toggle?.focus();
+    }
+  });
+
   links.forEach(({ a, h }) => {
     a.addEventListener('click', (e) => {
       e.preventDefault();
       h.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       history.replaceState(null, '', `#${h.id}`);
+      // 面板形态下点完即收起，避免遮挡正文；宽屏常驻栏不受影响
+      if (window.matchMedia('(max-width: 87.5rem)').matches) closePanel();
     });
   });
 
